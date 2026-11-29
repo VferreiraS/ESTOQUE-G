@@ -1,4 +1,7 @@
-/* v161 · Animação do mouse, só no PC (pedido do dono):
+/* v178 · versão profissional: anel fino que segue o cursor com inércia e cresce sobre o que é clicável; luz vermelha
+   que acompanha o cursor dentro do cartão (spotlight); elevação/borda vermelha dos cartões e botões vêm do CSS (v178-fx).
+   A inclinação 3D e o "pulinho" por WAAPI saíram (ficavam brincalhões). Mesmo rAF único, mesmas pausas.
+   v161 · Animação do mouse, só no PC (pedido do dono):
    (1) brilho suave que segue o cursor, na cor --neon do tema, com atraso leve (lerp);
    (2) ondinha ao clicar em botões e cartões;
    (3) botões e cartões reagem ao passar o mouse (sobe um pouco, cresce de leve, borda realçada; cartões grandes inclinam até 3°).
@@ -24,14 +27,17 @@ function blocked(){var b=D.body;if(!b)return true;
   try{if(W.e99Img&&W.e99Img.state&&W.e99Img.state().open)return true}catch(x){}
   return false}
 
-var on=false,glow=null,shown=false,raf=0,frames=0,tx=0,ty=0,cx=0,cy=0,hotB=null,hotC=null,tilt=null,rips=0;
-function mkGlow(){if(glow||!D.body)return;glow=D.createElement('div');glow.id='mfx-glow';glow.setAttribute('aria-hidden','true');D.body.appendChild(glow)}
-function place(){if(glow)glow.style.transform='translate3d('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px,0)'}
-function show(){if(!glow)mkGlow();if(!glow||shown)return;shown=true;cx=tx;cy=ty;place();glow.classList.add('on')}
-function hide(){if(raf){cancelAnimationFrame(raf);raf=0}if(glow&&shown)glow.classList.remove('on');shown=false;cool()}
+var on=false,glow=null,ring=null,spot=null,spotR=null,shown=false,raf=0,frames=0,tx=0,ty=0,cx=0,cy=0,rx=0,ry=0,hotB=null,hotC=null,tilt=null,rips=0;
+function mkGlow(){if(glow||!D.body)return;glow=D.createElement('div');glow.id='mfx-glow';glow.setAttribute('aria-hidden','true');D.body.appendChild(glow);
+  ring=D.createElement('div');ring.id='mfx-ring';ring.setAttribute('aria-hidden','true');ring.innerHTML='<i></i>';D.body.appendChild(ring)}
+function place(){if(glow)glow.style.transform='translate3d('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px,0)';if(ring)ring.style.transform='translate3d('+rx.toFixed(1)+'px,'+ry.toFixed(1)+'px,0)';
+  if(spot&&spotR){var gx=tx-spotR.left,gy=ty-spotR.top;spot.firstChild.style.transform='translate3d('+gx.toFixed(1)+'px,'+gy.toFixed(1)+'px,0)'}}
+function show(){if(!glow)mkGlow();if(!glow||shown)return;shown=true;cx=rx=tx;cy=ry=ty;place();glow.classList.add('on');if(ring)ring.classList.add('on')}
+function hide(){if(raf){cancelAnimationFrame(raf);raf=0}if(glow&&shown)glow.classList.remove('on');if(ring)ring.classList.remove('on','big');shown=false;cool()}
 function kick(){if(!raf)raf=requestAnimationFrame(frame)}
 function frame(){raf=0;if(!on||!shown)return;frames++;var dx=tx-cx,dy=ty-cy,moving=false;
-  if(Math.abs(dx)<.4&&Math.abs(dy)<.4){cx=tx;cy=ty}else{cx+=dx*.18;cy+=dy*.18;moving=true}place();
+  if(Math.abs(dx)<.4&&Math.abs(dy)<.4){cx=tx;cy=ty}else{cx+=dx*.14;cy+=dy*.14;moving=true}
+  var ex0=tx-rx,ey0=ty-ry;if(Math.abs(ex0)<.3&&Math.abs(ey0)<.3){rx=tx;ry=ty}else{rx+=ex0*.28;ry+=ey0*.28;moving=true}place();
   if(tilt&&tilt.el===hotC){var r=tilt.r,px=Math.min(1,Math.max(0,(tx-r.left)/r.width)),py=Math.min(1,Math.max(0,(ty-r.top)/r.height));
     var wx=(.5-py)*6,wy=(px-.5)*6,ex=wx-tilt.x,ey=wy-tilt.y;
     if(Math.abs(ex)<.02&&Math.abs(ey)<.02){tilt.x=wx;tilt.y=wy}else{tilt.x+=ex*.2;tilt.y+=ey*.2;moving=true}
@@ -39,23 +45,26 @@ function frame(){raf=0;if(!on||!shown)return;frames++;var dx=tx-cx,dy=ty-cy,movi
   if(moving)raf=requestAnimationFrame(frame)}
 
 /* passar o mouse: sobe/cresce (propriedades translate/scale, que somam com o transform que o elemento já tem) + borda realçada */
-function lift(el,k){if(!el)return;el.classList.add('mfx-hot');if(!CAN_LIFT||typeof el.animate!=='function')return;
-  var a=el.__mfx;if(a)try{a.cancel()}catch(x){}
-  try{el.__mfx=el.animate([{translate:'0 0',scale:'1'},{translate:'0 '+(k==='b'?'-1.5px':'-3px'),scale:k==='b'?'1.03':'1.012'}],{duration:170,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'})}catch(x){el.__mfx=null}}
-function drop(el){if(!el)return;el.classList.remove('mfx-hot');var a=el.__mfx;el.__mfx=null;if(a){try{a.reverse();a.onfinish=function(){try{a.cancel()}catch(x){}}}catch(x){try{a.cancel()}catch(y){}}}}
+function lift(el){if(el)el.classList.add('mfx-hot')}
+function drop(el){if(el)el.classList.remove('mfx-hot')}
+function spotOn(c){spotOff();if(!c||!D.body)return;var r=c.getBoundingClientRect();if(r.width<60||r.height<40)return;spotR=r;var br='';try{br=getComputedStyle(c).borderRadius}catch(z){}
+  spot=D.createElement('div');spot.id='mfx-spot';spot.setAttribute('aria-hidden','true');spot.innerHTML='<i></i>';
+  spot.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+(br||'0');D.body.appendChild(spot);place();
+  requestAnimationFrame(function(){if(spot)spot.classList.add('on')})}
+function spotOff(){if(spot){var o=spot;o.classList.remove('on');setTimeout(function(){o.remove()},220)}spot=null;spotR=null}
 function untilt(){if(!tilt)return;var t=tilt;tilt=null;t.el.style.transform=t.old}
-function setHot(b,c){if(b!==hotB){drop(hotB);hotB=b;lift(b,'b')}
-  if(c!==hotC){untilt();drop(hotC);hotC=c;lift(c,'c');
-    if(c&&!c.closest('.tilt-on')){var r=c.getBoundingClientRect();if(r.width>=300&&r.height>=120)tilt={el:c,r:r,x:0,y:0,old:c.style.transform||''}}}}
-function cool(){untilt();drop(hotB);drop(hotC);hotB=hotC=null}
+function setHot(b,c){if(b!==hotB){drop(hotB);hotB=b;lift(b)}
+  if(c!==hotC){drop(hotC);hotC=c;lift(c);spotOn(c)}
+  if(ring)ring.classList.toggle('big',!!(b||c))}
+function cool(){untilt();drop(hotB);drop(hotC);hotB=hotC=null;spotOff();if(ring)ring.classList.remove('big')}
 function pick(t){if(!t||!t.closest||t.closest(TEXT))return [null,null];var b=t.closest(BTN),c=t.closest(CARD);
   if(b&&(b.disabled||b.closest('#auth-screen .recovery-code')))b=null;return [b,c]}
 
 function mouse(e){return !e.pointerType||e.pointerType==='mouse'}
 function move(e){if(!on||!mouse(e))return;if(blocked()){hide();return}
   tx=e.clientX;ty=e.clientY;var t=e.target,txt=t&&t.closest&&t.closest(TEXT);
-  if(txt){if(shown){if(glow)glow.classList.remove('on');shown=false}cool();return}
-  if(!shown)show();var h=pick(t);setHot(h[0],h[1]);if(tilt)tilt.r=tilt.el.getBoundingClientRect();kick()}
+  if(txt){if(shown){if(glow)glow.classList.remove('on');if(ring)ring.classList.remove('on','big');shown=false}cool();return}
+  if(!shown)show();var h=pick(t);setHot(h[0],h[1]);kick()}
 function down(e){if(!on||!mouse(e)||e.button!==0||blocked())return;var t=e.target;if(!t||!t.closest||t.closest(TEXT))return;
   var el=t.closest(BTN)||t.closest(CARD);if(!el||el.disabled||el.closest(VIDA))return;ripple(el,e.clientX,e.clientY)}
 function ripple(el,x,y){var r=el.getBoundingClientRect();if(!r.width||!r.height)return;var box=D.createElement('div');box.className='mfx-rip-box';box.setAttribute('aria-hidden','true');
@@ -69,7 +78,7 @@ function ripple(el,x,y){var r=el.getBoundingClientRect();if(!r.width||!r.height)
 
 /* liga/desliga conforme aparelho, preferência e "menos movimento" */
 function apply(){var want=enabled();if(want===on)return;on=want;if(D.body)D.body.classList.toggle('mfx-on',on);
-  if(on){mkGlow()}else{hide();if(glow){glow.remove();glow=null}}}
+  if(on){mkGlow()}else{hide();if(glow){glow.remove();glow=null}if(ring){ring.remove();ring=null}}}
 function pause(){hide()}
 D.addEventListener('pointermove',move,{passive:true});
 D.addEventListener('pointerdown',down,{passive:true});
@@ -79,20 +88,21 @@ D.addEventListener('mouseout',function(e){if(!e.relatedTarget)pause()},{passive:
 D.addEventListener('visibilitychange',function(){if(D.hidden)pause()});
 W.addEventListener('blur',pause);
 W.addEventListener('resize',apply,{passive:true});
+W.addEventListener('scroll',function(){if(spot){cool()}},{passive:true,capture:true});
 [FINE,RM].forEach(function(m){if(m&&m.addEventListener)m.addEventListener('change',apply)});
 
 /* Preferências → "Animação do mouse" (só no PC) */
 function prefRow(){var pp=D.getElementById('prefs-panel'),old=D.getElementById('pref-mouse-row');if(!pp){return}
   if(!device()){if(old)old.remove();return}var v=pref();if(old&&old.getAttribute('data-on')===String(v))return;if(old)old.remove();
   var r=D.createElement('div');r.className='pref-row';r.id='pref-mouse-row';r.setAttribute('data-on',String(v));
-  r.innerHTML='<span><b>Animação do mouse</b><span class="small">Brilho que segue o cursor, ondinha no clique e cartões que reagem. Só no computador; respeita "menos movimento".</span></span>'
+  r.innerHTML='<span><b>Animação do mouse</b><span class="small">Anel e luz vermelha que seguem o cursor, ondinha no clique e cartões que se elevam. Só no computador; respeita "menos movimento".</span></span>'
    +'<button type="button" id="pref-mouse-btn" class="btn'+(v?' primary':'')+'" aria-pressed="'+v+'" onclick="e99Mouse.set('+(!v)+')">'+(v?'Ligada':'Desligada')+'</button>';
   pp.appendChild(r)}
 if(typeof render==='function'){var r0=render;render=function(){var res=r0.apply(this,arguments);try{cool();prefRow()}catch(x){}return res}}
 
 W.e99Mouse={set:function(v){try{if(v)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'off')}catch(x){}apply();prefRow()},
   on:function(){return on},
-  state:function(){return {on:on,shown:shown,raf:!!raf,frames:frames,x:cx,y:cy,hotB:!!hotB,hotC:!!hotC,tilt:tilt?{x:tilt.x,y:tilt.y}:null,ripples:rips,glow:!!glow}}};
+  state:function(){return {on:on,shown:shown,raf:!!raf,frames:frames,x:cx,y:cy,rx:rx,ry:ry,ring:!!ring,big:!!(ring&&ring.classList.contains('big')),spot:!!spot,hotB:!!hotB,hotC:!!hotC,tilt:tilt?{x:tilt.x,y:tilt.y}:null,ripples:rips,glow:!!glow}}};
 if(D.body)apply();else D.addEventListener('DOMContentLoaded',apply);
 try{prefRow()}catch(x){}
 })();

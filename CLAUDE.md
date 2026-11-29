@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 177 (`meta estoque99-version` + `CACHE` `estoque99-v177` no `sw.js` + `?v=177` nos arquivos `app/`), publicada em 29/11/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 178 (`meta estoque99-version` + `CACHE` `estoque99-v178` no `sw.js` + `?v=178` nos arquivos `app/`), publicada em 29/11/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v177 | **Som de login sem atraso e abertura só com o S** (pedidos do dono). Som: `app/js/v118-som.js` tenta tocar logo que os scripts carregam (`setTimeout(kick,0)`; antes esperava o fim da barra ou 7 s) e o `sting` do `v92-som.js` começa em `ctx.currentTime` (sem +0,03 s); a espera curta do iPhone (contexto de áudio suspenso, até 1,5/2,5 s) e o "1 som por abertura" continuam. Abertura (`app/js/intro.js`): só os quadradinhos do S da prateleira acendem de cima para baixo em vermelho; saíram os quadradinhos soltos na cor do tema, a grade e a linha do scanner. Teste novo `tests/v177_test.js` (390×844: nenhum pixel fora do S); `v140_test` e `v121_test` ajustados. Passaram: v177, som, som_ios, theme_sound, v118, v121, v141, intro, v140, v159_logo, login_matrix, v122, v123, v124, v166_nome, v175. `v161_mouse_test` falha 3 itens do PC igual na v176 (já existia). |
+| v178 | **Só preto e vermelho e efeitos premium** (pedidos do dono). Saíram de Preferências os temas Lilás/Violeta+Lima/Cinza+Lima (`v112.js`: a chave `ui-theme` continua aceita, tudo fica preto e vermelho) e o **Tema do mês** (`seasons.js`: `getPref()` sempre 'off' — trocava cores e o logo; botão "Sazonal" saiu do `index.html`). "Efeitos de energia" (aura anime em canvas com partículas/raios/speed lines) virou **"Brilho premium"** (`v130.js/css`: luz vermelha que respira atrás do topo do Início, fio de luz no topo ao trocar de tela, anel fino ao concluir; só CSS opacity/transform). Transições (`v158-vida.js`) com easing `cubic-bezier(.22,1,.36,1)`, 260–300 ms, sem quique, nunca começam invisíveis (opacity ≥ 0,15). Novo `app/css/v178-fx.css`: toque com escala 0,97 + brilho, brilho vermelho no botão principal e item ativo, hover no PC (cartão sobe 2 px com borda vermelha, botão 1 px). Mouse (`v161-mouse.js/css`): anel com inércia que cresce sobre clicáveis + luz que segue o cursor dentro do cartão; saíram a inclinação 3D e o pulinho WAAPI. Testes ajustados: `v161_mouse`, `v112`. Passaram: v161_mouse, v112, v130, v174_vermelho, v175, v158_vida, v123, theme_sound, v172, v173, v177, v117. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -76,6 +76,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - v172: Início voltou ao visual da v169 no iPhone (aparece inteiro e responde ao toque); a arte da v170 só volta depois de testada no iPhone.
 - v173: topo do iPhone com logo, StoK / ESTOQUE 99, busca, sino e perfil sem nada por cima de nada.
 - v174: app todo preto e vermelho no iPhone e no PC (todas as telas e o chat); dizer onde ainda aparece outra cor ou texto difícil de ler.
+- v178: efeitos novos (toque, transições, Brilho premium) fluidos no iPhone real; anel do mouse e luz no cartão no PC da loja; Preferências só com o que vale.
 - v177: som de login logo ao abrir/tocar em "Entrar" no iPhone real (Safari e app da tela inicial) e no PC; abertura só com o S vermelho.
 - v175: botões de vidro e Voltar estilo Apple no iPhone real (fluidez do blur em aparelho antigo; se pesar, trocar `--g75-blur` por fundo mais forte) e no PC da loja; relatório diário chegando 1 vez por dia no e-mail de cada conta do aparelho (ativar o FormSubmit no 1º envio).
 

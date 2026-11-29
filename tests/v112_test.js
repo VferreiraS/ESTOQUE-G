@@ -5,7 +5,8 @@
    Prints: SHOTS=<pasta> (padrão: pasta temporária). */
 const L=require('./lib.js');const {ok,until}=L;const fs=require('fs'),path=require('path');
 const OUT=process.env.SHOTS||path.join(require('os').tmpdir(),'stok-temas-v112');fs.mkdirSync(OUT,{recursive:true});
-const EXP={lilas:{btn:'rgb(199, 155, 208)',neon:'#E7B8EF'},violeta:{btn:'rgb(198, 255, 52)',neon:'#C6FF34'},cinza:{btn:'rgb(199, 255, 46)',neon:'#C7FF2E'}};
+/* v174/v178: todos os temas viraram preto e vermelho */
+const RED={btn:'rgb(209, 2, 1)',neon:'#FF3B3B'};const EXP={lilas:RED,violeta:RED,cinza:RED};
 const CONTRAST=()=>{const lum=c=>{const m=c.match(/[\d.]+/g).map(Number);const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2])};
   const r=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};const btn=document.querySelector('#view button.primary');const bs=getComputedStyle(btn);
   const body=getComputedStyle(document.body);const bg=getComputedStyle(document.documentElement).getPropertyValue('--e99-bg').trim()||'#000';const tmp=document.createElement('i');tmp.style.color=bg;document.body.appendChild(tmp);const bgc=getComputedStyle(tmp).color;tmp.remove();
@@ -23,16 +24,17 @@ const CONTRAST=()=>{const lum=c=>{const m=c.match(/[\d.]+/g).map(Number);const f
   ok(await P.evaluate(()=>!document.querySelector('.e99-trend')),nome+': v122: sem gráfico no Início');
   for(const t of ['lilas','violeta','cinza']){
    await P.evaluate(()=>go('account'));await P.waitForTimeout(600);
-   ok(await until(P,()=>!!document.querySelector('#pref-theme button[data-theme]'),null,6000),nome+' '+t+': escolha do tema em Preferências');
-   await P.evaluate(t=>{const b=document.querySelector('#pref-theme button[data-theme="'+t+'"]');b.scrollIntoView();b.click()},t);await P.waitForTimeout(500);
-   ok(await P.evaluate(t=>document.documentElement.getAttribute('data-e99-theme')===t&&document.querySelector('#pref-theme button[data-theme="'+t+'"]').getAttribute('aria-pressed')==='true',t),nome+' '+t+': tema aplicado e marcado');
+   /* v178: os botões de tema saíram de Preferências; a chave antiga continua valendo (tudo preto e vermelho) */
+   ok(await until(P,()=>!!document.getElementById('prefs-panel'),null,6000)&&await P.evaluate(()=>!document.getElementById('pref-theme')&&!/Lilás|Lima/.test(document.getElementById('prefs-panel').textContent)),nome+' '+t+': v178: Preferências sem os temas Lilás/Violeta/Cinza');
+   await P.evaluate(t=>e99Theme.set(t),t);await P.waitForTimeout(300);
+   ok(await P.evaluate(t=>document.documentElement.getAttribute('data-e99-theme')===t,t),nome+' '+t+': chave de tema antiga aceita sem quebrar');
    await P.evaluate(()=>go('home'));await P.waitForTimeout(900);await P.evaluate(()=>document.fonts.ready);
    const r=await P.evaluate(([t,e])=>{const cs=getComputedStyle(document.documentElement);const btn=document.querySelector('#view button.primary');const h=document.querySelector('#view h1, #view h2');const clk=document.querySelector('.e99-clock .clk-time');
      return {neon:cs.getPropertyValue('--neon').trim().toUpperCase()===e.neon,btn:btn&&getComputedStyle(btn).backgroundColor===e.btn,pill:btn&&parseFloat(getComputedStyle(btn).borderTopLeftRadius)>=12,
       head:h&&(document.documentElement.classList.contains('e99-apple')?/-apple-system/:/Inter/).test(getComputedStyle(h).fontFamily),body:(document.documentElement.classList.contains('e99-apple')?/-apple-system/:/Inter/).test(getComputedStyle(document.body).fontFamily),clock:!clk||(document.documentElement.classList.contains('e99-apple')?/-apple-system/:/Inter/).test(getComputedStyle(clk).fontFamily),
       loaded:document.documentElement.classList.contains('e99-apple')||document.fonts.check('600 20px Inter')&&document.fonts.check('400 16px Inter'),noOswald:!(h&&/Oswald/.test(getComputedStyle(h).fontFamily.split(',')[0])),
       radius:parseFloat(getComputedStyle(document.querySelector('#view .panel')).borderTopLeftRadius)>=20,dark:true}},[t,EXP[t]]);
-   ok(r.neon&&r.btn,nome+' '+t+': cores do tema (destaque e botão)');ok(r.pill&&r.radius,nome+' '+t+': botões e cartões arredondados (v164: controles 12 px, cartões 20 px)');
+   ok(r.neon,nome+' '+t+': destaque vermelho (v178; o fundo do botão é de vidro desde a v175)');ok(r.pill&&r.radius,nome+' '+t+': botões e cartões arredondados (v164: controles 12 px, cartões 20 px)');
    ok(r.head&&r.body&&r.clock&&r.noOswald,nome+' '+t+': v164: uma família só (Inter; Apple: fonte do sistema) em títulos, relógio e texto (sem Oswald)');ok(r.loaded,nome+' '+t+': fontes carregadas do próprio site');
    const c=await P.evaluate(CONTRAST);ok(c.btn>=4.5&&c.text>=4.5&&c.neon>=4.5&&c.muted>=4.5,nome+' '+t+': contraste AA (botão '+c.btn.toFixed(1)+', texto '+c.text.toFixed(1)+', destaque '+c.neon.toFixed(1)+', secundário '+c.muted.toFixed(1)+')');
    ok(await P.evaluate(()=>{const m=getComputedStyle(document.body).color.match(/\d+/g).map(Number);return m[0]>200&&m[1]>200&&m[2]>200}),nome+' '+t+': continua escuro (texto claro sobre fundo escuro)');
@@ -43,7 +45,7 @@ const CONTRAST=()=>{const lum=c=>{const m=c.match(/[\d.]+/g).map(Number);const f
   }
   /* lembrado ao recarregar (por aparelho) */
   await P.reload();await P.waitForTimeout(1200);ok(await P.evaluate(()=>document.documentElement.getAttribute('data-e99-theme')==='cinza'&&localStorage.getItem('lojasg.estoque99.ui-theme')==='cinza'),nome+': tema lembrado ao recarregar');
-  ok(await P.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--neon').trim().toUpperCase()==='#C7FF2E'),nome+': tela de entrar já no tema escolhido');
+  ok(await P.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--neon').trim().toUpperCase()==='#FF3B3B'),nome+': tela de entrar já no preto e vermelho');
   await P.close();
  }
  /* menos movimento: nada de animação nova (o gráfico é estático) e o tema continua */

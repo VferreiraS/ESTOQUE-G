@@ -1,3 +1,4 @@
+/* v178: transições estilo app premium (easing suave, sem quique, nunca começa invisível). */
 /* v158 · "Vida" no app todo (pedido do dono, intensidade forte):
    (1) cor por área (--area-*): ícone do menu, título, etiquetas de status e canto dos cartões; mesma paleta clara nos 3 temas escuros (contraste AA).
    (2) Início: saudação do dia, anéis do plano de hoje e das notas conferidas (7 dias), resumo colorido do que pede ação, iniciais coloridas da equipe.
@@ -64,12 +65,12 @@ function decorate(){var v=D.getElementById('view');if(!v||typeof authSession==='
 function countUp(el){var n=+el.getAttribute('data-n');if(!(n>0)||still())return;var t0=0,dur=650;el.textContent='0';
   function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur);if(D.hidden)k=1;el.textContent=String(Math.round(n*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
 function motion(v,changed){if(still())return;
-  if(changed){anim(v,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1.15)'});
+  if(changed){anim(v,[{opacity:.25,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
     var kids=[].slice.call(v.querySelectorAll(':scope > *, #view .cards > *, #view .stats > .stat, #view .plan-card, #view .vd-rings > *, #view tbody > tr')).slice(0,24);
-    kids.forEach(function(k,i){anim(k,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:340,delay:40+i*45,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'})});
-    v.querySelectorAll('.vd-ring-arc').forEach(function(g){anim(g,[{opacity:0,transform:'rotate(-140deg) scale(.6)'},{opacity:1,transform:'none'}],{duration:700,delay:120,easing:'cubic-bezier(.2,.9,.3,1.1)',fill:'backwards'})});
-    v.querySelectorAll('.vd-bar i').forEach(function(b){var s=b.style.transform;anim(b,[{transform:'scaleX(0)'},{transform:s}],{duration:700,delay:200,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'})});
-    v.querySelectorAll('.vd-art').forEach(function(s){anim(s,[{opacity:0,transform:'translateY(10px) scale(.8) rotate(-6deg)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1.3)',fill:'backwards'})})}
+    kids.forEach(function(k,i){anim(k,[{opacity:.15,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,delay:Math.min(240,30+i*32),easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
+    v.querySelectorAll('.vd-ring-arc').forEach(function(g){anim(g,[{opacity:.2,transform:'rotate(-120deg) scale(.92)'},{opacity:1,transform:'none'}],{duration:900,delay:120,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
+    v.querySelectorAll('.vd-bar i').forEach(function(b){var s=b.style.transform;anim(b,[{transform:'scaleX(0)'},{transform:s}],{duration:800,delay:180,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
+    v.querySelectorAll('.vd-art').forEach(function(s){anim(s,[{opacity:.2,transform:'translateY(8px) scale(.94)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})})}
   v.querySelectorAll('.vd-num,#view .stat strong').forEach(function(el){if(!el.hasAttribute('data-n')){var t=el.textContent.trim();if(!/^\d{1,5}$/.test(t))return;el.setAttribute('data-n',t)}var key=(el.id||el.closest('[id],[data-go]')&&(el.closest('[id],[data-go]').id||el.closest('[id],[data-go]').getAttribute('data-go'))||'')+'|'+el.getAttribute('data-n');
     if(changed||seen[key]===undefined){seen[key]=1;countUp(el)}})}
 /* check que pula ao concluir */
