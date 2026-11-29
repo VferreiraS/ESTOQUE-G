@@ -23,5 +23,6 @@ W.e99LoginSound={played:function(){return played},pending:function(){return pend
 /* v121: espera a barra de carregamento (app carregado e áudio preparado) antes de tentar; sem a barra, tenta em 7 s */
 /* v141: com a abertura esperando o toque em "Entrar", o som toca no toque (intro.js chama playSiteSound('login')) */
 var kicked=false;function kick(){if(kicked)return;kicked=true;if(W.e99IntroHeld&&W.e99IntroHeld())return;attempt(false)}
-if(W.__e99Boot)setTimeout(kick,0);else{W.addEventListener('e99:boot',kick);setTimeout(kick,7000)}
+/* v177 (pedido do dono: sem atraso): tenta já, assim que os scripts terminam de carregar (antes esperava o fim da barra ou 7 s) */
+setTimeout(kick,0)
 })();

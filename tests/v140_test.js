@@ -1,4 +1,4 @@
-/* v140: abertura "Do caos à ordem" — quadradinhos na cor do tema → grade → scanner → S vermelho da marca + "Stok".
+/* v140: abertura com o S vermelho da marca + "Stok" (v177: só o S; sem quadradinhos soltos, grade nem scanner).
    PC 1440×900 e iPhone 13 com CPU 4x: fundo preto desde o 1º quadro, canvas desenha (pixels vermelhos do S no fim),
    some nos limites da v124, formulário liberado, nenhum rAF/animação depois de terminar, "menos movimento" anima igual (v146),
    3 temas, 0 erro de console. */
@@ -21,7 +21,7 @@ const THEMES={lilas:[231,184,239],violeta:[198,255,52],cinza:[199,255,46]};
    ok(await until(P,()=>!!document.querySelector('#stok-intro canvas.si-canvas'),null,4000),tag+' (CPU 4x): abertura com canvas aparece');
    ok(await P.evaluate(()=>{const c=document.querySelector('#stok-intro canvas');return c.getAttribute('aria-hidden')==='true'&&getComputedStyle(document.getElementById('stok-intro')).pointerEvents==='none'}),tag+': canvas aria-hidden e abertura não bloqueia');
    ok(await P.evaluate(()=>document.documentElement.getAttribute('data-e99-theme')),tag+': tema aplicado ('+await P.evaluate(()=>document.documentElement.getAttribute('data-e99-theme'))+')');
-   if(tema==='lilas'){let mid=null;for(let k=0;k<12&&!(mid&&mid.theme>20);k++){mid=await P.evaluate(PIX,THEMES[tema]);if(!(mid&&mid.theme>20))await P.waitForTimeout(60)}ok(!!mid&&mid.theme>20,tag+': quadradinhos soltos na cor do tema ('+JSON.stringify(mid)+')')}
+   if(tema==='lilas'){let th=0,rd=0;for(let k=0;k<12;k++){const m=await P.evaluate(PIX,THEMES[tema]);if(m){th+=m.theme;rd=Math.max(rd,m.red)}await P.waitForTimeout(60)}ok(th===0&&rd>0,tag+': v177 só o S vermelho, sem quadradinhos soltos na cor do tema (tema '+th+', vermelho '+rd+')')}
    ok(await until(P,()=>window.__e99IntroStats&&window.__e99IntroStats.done,null,5000),tag+': animação chega ao fim');
    const end=await P.evaluate(PIX,THEMES[tema]);ok(!!end&&end.red>300,tag+': S vermelho da marca no fim ('+(end&&end.red)+' pixels vermelhos)');
    const st=await P.evaluate(()=>window.__e99IntroStats);ok(st.n<=(nome==='PC'?360:260)&&st.sPts>100,tag+': '+st.n+' quadradinhos, '+st.sPts+' no S');
@@ -37,7 +37,7 @@ const THEMES={lilas:[231,184,239],violeta:[198,255,52],cinza:[199,255,46]};
   /* v146 (decisão do dono): com "menos movimento" a abertura anima igual, para no quadro final sem rAF e some sozinha */
   const c=await b.newContext({...opts,reducedMotion:'reduce'});await c.addInitScript(SPY);const P=await c.newPage();P.on('pageerror',e=>errs.push(nome+' reduzido '+e.message));
   await P.goto(URL0);await P.waitForSelector('#auth-form');await P.waitForTimeout(500);await P.evaluate(()=>{window.__rafIntro=0;window.__rafAfter=0;window.playStokIntro()});
-  await P.waitForTimeout(700);const mid=await P.evaluate(PIX,THEMES.lilas);const run=await P.evaluate(()=>window.e99IntroRunning()||window.__rafIntro>5);ok(!!mid&&mid.theme>20&&run,nome+' menos movimento: abertura anima (quadradinhos soltos, rAF) '+JSON.stringify(mid)+' '+run);
+  await P.waitForTimeout(700);const mid=await P.evaluate(PIX,THEMES.lilas);const run=await P.evaluate(()=>window.e99IntroRunning()||window.__rafIntro>5);ok(!!mid&&mid.theme===0&&run,nome+' menos movimento: abertura anima (só o S, rAF) '+JSON.stringify(mid)+' '+run);
   ok(await until(P,()=>window.__e99IntroStats&&window.__e99IntroStats.done,null,5000),nome+' menos movimento: chega ao quadro final');
   const r=await P.evaluate(PIX,THEMES.lilas);ok(!!r&&r.red>300,nome+' menos movimento: S vermelho no fim ('+(r&&r.red)+')');
   await P.waitForTimeout(500);ok(await P.evaluate(()=>!window.e99IntroRunning()&&window.__rafIntro>5&&window.__rafAfter===0&&getComputedStyle(document.querySelector('#stok-intro .si-word')).opacity==='1'),nome+' menos movimento: textos visíveis, nenhum rAF depois do fim');

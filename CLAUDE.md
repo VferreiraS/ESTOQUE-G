@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 176 (`meta estoque99-version` + `CACHE` `estoque99-v176` no `sw.js` + `?v=176` nos arquivos `app/`), publicada em 28/11/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 177 (`meta estoque99-version` + `CACHE` `estoque99-v177` no `sw.js` + `?v=177` nos arquivos `app/`), publicada em 29/11/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v176 | **Ajuste da v175 à escala do design** (testes v164/v165_c depois do ar): botões de vidro com o raio da escala (`--p-r-pill`, cápsula) no lugar de 22 px, e rótulo do Voltar `.e99-voltar` com 16 px (escala de fontes). Resto da v175 igual (ver `docs/HISTORICO.md`: Voltar estilo Apple `.e99-voltar` em `app/js/v175-voltar.js`, vidro líquido em `app/css/v175-glass.css`, relatório diário 1 vez por dia em `app/js/v175-diario.js`, chave `lojasg.estoque99.daily-app-report`). Testes: v175, v164, v165_c, v165_e, v157, v158_vida, v167, v169, v170_chat, v172, v173, v174, v149, chat_melhorias passaram; `v162_test` (CPU do vigia 3,6 ms contra 3,5 ms) segue oscilando como na pendência 15. |
+| v177 | **Som de login sem atraso e abertura só com o S** (pedidos do dono). Som: `app/js/v118-som.js` tenta tocar logo que os scripts carregam (`setTimeout(kick,0)`; antes esperava o fim da barra ou 7 s) e o `sting` do `v92-som.js` começa em `ctx.currentTime` (sem +0,03 s); a espera curta do iPhone (contexto de áudio suspenso, até 1,5/2,5 s) e o "1 som por abertura" continuam. Abertura (`app/js/intro.js`): só os quadradinhos do S da prateleira acendem de cima para baixo em vermelho; saíram os quadradinhos soltos na cor do tema, a grade e a linha do scanner. Teste novo `tests/v177_test.js` (390×844: nenhum pixel fora do S); `v140_test` e `v121_test` ajustados. Passaram: v177, som, som_ios, theme_sound, v118, v121, v141, intro, v140, v159_logo, login_matrix, v122, v123, v124, v166_nome, v175. `v161_mouse_test` falha 3 itens do PC igual na v176 (já existia). |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -76,6 +76,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - v172: Início voltou ao visual da v169 no iPhone (aparece inteiro e responde ao toque); a arte da v170 só volta depois de testada no iPhone.
 - v173: topo do iPhone com logo, StoK / ESTOQUE 99, busca, sino e perfil sem nada por cima de nada.
 - v174: app todo preto e vermelho no iPhone e no PC (todas as telas e o chat); dizer onde ainda aparece outra cor ou texto difícil de ler.
+- v177: som de login logo ao abrir/tocar em "Entrar" no iPhone real (Safari e app da tela inicial) e no PC; abertura só com o S vermelho.
 - v175: botões de vidro e Voltar estilo Apple no iPhone real (fluidez do blur em aparelho antigo; se pesar, trocar `--g75-blur` por fundo mais forte) e no PC da loja; relatório diário chegando 1 vez por dia no e-mail de cada conta do aparelho (ativar o FormSubmit no 1º envio).
 
 ### Decisões pendentes do dono (v89 — não mudar sem perguntar)

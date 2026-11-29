@@ -13,7 +13,7 @@ function env(g,t,peak,a,len){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRa
 function osc(ctx,type,f,t,stop,dest,det){var o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(det)o.detune.value=det;o.connect(dest);o.start(t);o.stop(stop);return o}
 var stings=0;
 /* abertura (~1,7 s, junto com a animação): arpejo que sobe com filtro abrindo, "vuuush" e, no S, o impacto com acorde largo */
-function sting(ctx){stings++;var t0=ctx.currentTime+.03,out=ctx.createGain(),comp=ctx.createDynamicsCompressor();out.gain.value=.8;comp.threshold.value=-16;comp.ratio.value=5;out.connect(comp);comp.connect(ctx.destination);
+function sting(ctx){stings++;var t0=ctx.currentTime,out=ctx.createGain(),comp=ctx.createDynamicsCompressor();out.gain.value=.8;comp.threshold.value=-16;comp.ratio.value=5;out.connect(comp);comp.connect(ctx.destination);
   var f=ctx.createBiquadFilter();f.type='lowpass';f.Q.value=8;f.frequency.setValueAtTime(420,t0);f.frequency.exponentialRampToValueAtTime(4600,t0+.84);f.connect(out);
   [146.83,174.61,220,293.66,349.23,440,587.33,698.46].forEach(function(fr,i){var at=t0+i*.1,g=ctx.createGain();env(g,at,.055,.008,.17);g.connect(f);osc(ctx,'sawtooth',fr,at,at+.2,g);osc(ctx,'square',fr/2,at,at+.2,g,4)});
   var ns=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),ng=ctx.createGain();ns.buffer=noise(ctx);bp.type='bandpass';bp.Q.value=1.4;bp.frequency.setValueAtTime(380,t0+.18);bp.frequency.exponentialRampToValueAtTime(5200,t0+.86);ng.gain.setValueAtTime(.0001,t0+.18);ng.gain.exponentialRampToValueAtTime(.07,t0+.8);ng.gain.exponentialRampToValueAtTime(.0001,t0+.93);ns.connect(bp);bp.connect(ng);ng.connect(out);ns.start(t0+.18);ns.stop(t0+1);

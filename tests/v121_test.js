@@ -35,9 +35,9 @@ const SEED=()=>{try{['lojasg.estoque99.agents:abc','lojasg.estoque99.autopilot:a
   ok(vals.length>=3&&vals.every((v,i)=>!i||v>=vals[i-1])&&vals[vals.length-1]===100,nome+': barra avança por etapas até 100% ('+vals.join(' → ')+')');
   ok(await until(P,()=>!document.getElementById('e99-boot')&&!document.body.classList.contains('e99-booting'),null,3000),nome+': barra some e o formulário é liberado');
   ok(await P.evaluate(()=>getComputedStyle(document.querySelector('#auth-screen form')).pointerEvents!=='none'),nome+': formulário aceita toque');
-  /* som de abertura depois da barra */
+  /* som de abertura (v177: sem esperar a barra) */
   if(!ios){ok(await until(P,()=>window.__e99LoginSounds===1,null,5000),nome+': som de abertura toca ao abrir (navegador deixa)');
-    ok(await P.evaluate(()=>window.__e99LoginSoundAt>=window.__e99Boot.at),nome+': o som toca só depois que a barra terminou')}
+    ok(await P.evaluate(()=>window.__e99LoginSoundAt-window.__e99BootT0<1500),nome+': v177 o som toca sem esperar a barra ('+await P.evaluate(()=>window.__e99LoginSoundAt-window.__e99BootT0)+' ms depois de abrir)')}
   /* iPhone: o som é conferido numa abertura sem nenhum comando do teste (o Playwright conta cada evaluate como toque) */
   /* (A) IA removida */
   const ls=await P.evaluate(()=>Object.keys(localStorage));

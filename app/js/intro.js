@@ -21,7 +21,6 @@ function clear(){if(removeTimer)clearTimeout(removeTimer);removeTimer=0;if(anim)
   if(active){var cv=active.querySelector('canvas');if(cv){cv.width=0;cv.height=0}if(active.parentNode)active.remove()}active=null;document.body&&document.body.classList.remove('stok-intro-active')}
 function ease(t){return t<0?0:t>1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function cl(t,a,b){return Math.min(1,Math.max(0,(t-a)/(b-a)))}
-function themeRgb(){try{var v=getComputedStyle(document.body).getPropertyValue('--neon-rgb').trim().split(',').map(Number);if(v.length===3&&v.every(function(n){return n>=0&&n<=255}))return v}catch(x){}return [231,184,239]}
 function headFont(){try{var f=getComputedStyle(document.body).getPropertyValue('--font-head').trim();if(f)return f}catch(x){}return "'Space Grotesk',system-ui,sans-serif"}
 /* amostra o S numa grade: devolve os centros dos quadradinhos (até n) e o passo */
 function sampleS(sz,n,fam){var o=document.createElement('canvas');o.width=o.height=sz;var g=o.getContext('2d');if(!g)return null;g.fillStyle='#fff';
@@ -33,35 +32,25 @@ function sampleS(sz,n,fam){var o=document.createElement('canvas');o.width=o.heig
   if(!best||!best.length)return null;return {pts:best,step:bestStep,text:useText}}
 function start(d,cv,box,red){var W=innerWidth,H=innerHeight,dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   var x=cv.getContext('2d');if(!x)return null;
+  /* v177 (pedido do dono: "remova outras imagens que aparecem na animação de login"): só o S da prateleira aparece.
+     Sem quadradinhos soltos na cor do tema, sem grade e sem linha do scanner: os quadradinhos do próprio S acendem
+     de cima para baixo, em vermelho, e o S fica com o brilho no quadro final. */
   var phone=W<700||!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches),N=phone?240:360;
-  var cx=box.left+box.width/2,cy=box.top+box.height/2,Sh=box.height,col=themeRgb(),R=7;
-  function rnd(){R=(R*16807)%2147483647;return R/2147483647}
-  var cols=Math.ceil(Math.sqrt(N)),rows=Math.ceil(N/cols),gs=Sh*.92/cols,gx0=cx-gs*(cols-1)/2,gy0=cy-gs*(rows-1)/2,P=[];
-  for(var i=0;i<N;i++){var gx=gx0+(i%cols)*gs,gy=gy0+Math.floor(i/cols)*gs;P.push({ax:rnd()*W,ay:rnd()*H,r:rnd()*6.28,v:.6+rnd()*1.4,gx:gx,gy:gy,sx:gx,sy:gy,d:rnd()*.15})}
-  var step=gs,sReady=false,stopped=false,raf=0,t0=performance.now(),fam=headFont();
-  stats.frames=0;stats.n=N;stats.sPts=0;stats.done=false;stats.finalRed=false;
+  var cx=box.left+box.width/2,cy=box.top+box.height/2,Sh=box.height,P=[];
+  var step=8,sReady=false,stopped=false,raf=0,t0=performance.now(),fam=headFont();
+  stats.frames=0;stats.n=0;stats.sPts=0;stats.done=false;stats.finalRed=false;
   function placeS(){if(sReady||stopped)return;sReady=true;var r=null;try{r=sampleS(Math.max(40,Math.round(Sh)),N,fam)}catch(x){}if(!r)return;
-    var M=r.pts.length,ox=cx-Sh/2,oy=cy-Sh/2;step=r.step;stats.sPts=M;stats.font=r.text?fam:'desenho';
-    /* cada quadradinho vai para o ponto do S mais "parecido" com a ordem da grade (linha a linha): o S se monta de cima para baixo */
-    for(var i=0;i<N;i++){var p=r.pts[Math.floor(i*M/N)];P[i].sx=ox+p[0];P[i].sy=oy+p[1]}}
+    var M=r.pts.length,ox=cx-Sh/2,oy=cy-Sh/2;step=r.step;stats.sPts=M;stats.n=M;stats.font=r.text?fam:'desenho';
+    for(var i=0;i<M;i++)P.push({sx:ox+r.pts[i][0],sy:oy+r.pts[i][1],d:i/M})}
   placeS();
   function frame(t,final){x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
-    var glow=.10+.16*cl(t,1.45,2.05),bg=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.6);bg.addColorStop(0,'rgba('+col[0]+','+col[1]+','+col[2]+','+(glow*.6)+')');bg.addColorStop(.45,'rgba('+RED[0]+','+RED[1]+','+RED[2]+','+(glow*.35*cl(t,1.3,2))+')');bg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=bg;x.fillRect(0,0,W,H);
-    var fin=cl(t,0,.25),k2avg=ease(cl(t,1.25,2.05)),pass,i,p,k1,k2,dr,ax,ay,px,py,sz,rot,c0,c1,c2,a,co,si;
-    for(pass=0;pass<2;pass++){if(pass===0&&(k2avg<=0||final))continue;
-      if(final&&pass===1){x.shadowColor='rgba(255,42,31,.8)';x.shadowBlur=Math.max(4,step*.7)*dpr}
-      for(i=0;i<N;i++){p=P[i];k1=ease(cl(t,.3+p.d,.95+p.d));k2=ease(cl(t,1.25+p.d,1.9+p.d));
-        dr=(1-k1)*28;ax=p.ax+Math.cos(p.r+t*p.v)*dr;ay=p.ay+Math.sin(p.r+t*p.v)*dr;
-        px=ax+(p.gx-ax)*k1;py=ay+(p.gy-ay)*k1;px+=(p.sx-px)*k2;py+=(p.sy-py)*k2;
-        sz=gs*.42+(gs*.62-gs*.42)*k1;sz+=(step*.8-sz)*k2;rot=(1-k1)*(p.r+t*p.v);
-        c0=Math.round(col[0]+(RED[0]-col[0])*k2);c1=Math.round(col[1]+(RED[1]-col[1])*k2);c2=Math.round(col[2]+(RED[2]-col[2])*k2);
-        a=(.45+.55*k1)*fin;if(pass===0){a*=.22*k2;sz+=step*.55}if(a<=0)continue;
-        co=Math.cos(rot);si=Math.sin(rot);x.setTransform(dpr*co,dpr*si,-dpr*si,dpr*co,dpr*px,dpr*py);x.globalAlpha=a;x.fillStyle='rgb('+c0+','+c1+','+c2+')';x.fillRect(-sz/2,-sz/2,sz,sz)}
-      x.shadowBlur=0;x.globalAlpha=1}
-    x.setTransform(dpr,0,0,dpr,0,0);
-    /* linha do scanner sobre a prateleira */
-    var sc=cl(t,.95,1.32);if(!final&&sc>0&&sc<1){var gyTop=gy0-gs*.6,gyH=gs*rows+gs*.2,yy=gyTop+sc*gyH,ww=gs*cols+gs*1.2;x.globalAlpha=.35;x.fillStyle='rgb(255,42,31)';x.fillRect(cx-ww/2,yy-4,ww,9);x.globalAlpha=.95;x.fillRect(cx-ww/2,yy-1,ww,2.5);x.globalAlpha=1}
-    stats.frames++}
+    var glow=.10+.16*cl(t,1.2,2.05),bg=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.6);bg.addColorStop(0,'rgba('+RED[0]+','+RED[1]+','+RED[2]+','+(glow*.45)+')');bg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=bg;x.fillRect(0,0,W,H);
+    var i,p,k,sz,full=step*.8;
+    if(final){x.shadowColor='rgba(255,42,31,.8)';x.shadowBlur=Math.max(4,step*.7)*dpr}
+    x.fillStyle='rgb('+RED[0]+','+RED[1]+','+RED[2]+')';
+    for(i=0;i<P.length;i++){p=P[i];k=final?1:ease(cl(t,.1+p.d*1.1,.45+p.d*1.1));if(k<=0)continue;
+      sz=full*(.55+.45*k);x.globalAlpha=k;x.fillRect(p.sx-sz/2,p.sy-sz/2,sz,sz)}
+    x.shadowBlur=0;x.globalAlpha=1;stats.frames++}
   function loop(now){raf=0;if(stopped)return;if(!cv.isConnected){stop();return}var t=(now-t0)/1000;
     if(t>=DUR){if(!sReady)placeS();frame(DUR,true);stats.done=true;stats.finalRed=true;return}frame(t,false);raf=requestAnimationFrame(loop)}
   function stop(){stopped=true;if(raf)cancelAnimationFrame(raf);raf=0}
