@@ -1,0 +1,40 @@
+/* v179: ao marcar NF "Em divergência" abre "E-mail para o faturamento" (assunto com o nº da NF), Copiar texto funciona,
+   e-mail do faturamento em Minha conta (gestor) entra no mailto; botão "E-mail ao faturamento" na linha da NF. 390×844. */
+const L=require('./lib.js');const {ok,until}=L;
+const U='http://localhost:8000/index.html';
+(async()=>{const b=await L.chromium.launch();const errs=[];
+ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,permissions:['clipboard-read','clipboard-write']});
+ const P=await c.newPage();P.on('pageerror',e=>errs.push(e.message));P.on('dialog',d=>d.accept(d.type()==='prompt'?'Faltaram 2 caixas':undefined));
+ await P.goto(U);await P.waitForTimeout(2500);await L.signup(P,'vferreiras','Loja Teste');
+ await P.evaluate(()=>{if(authSession.payload.role!=='gestor'){authSession.payload.role='gestor';try{applyRole()}catch(e){}}});
+ await P.addStyleTag({content:'#alert-popup,#toast{display:none!important}'});
+ await P.evaluate(async()=>{state.nfs=[{id:'n1',number:'843114',supplier:'Laticínios <Serra> Azul',date:'2026-11-28',arrivalTime:'08:30',status:'Pendente',owner:'',notes:'',volumes:4,totalValue:'1234.5',items:[{code:'1',description:'Leite',quantity:'10',received:'8'}]}];await save();nfStatusFilter='';go('nfs')});
+ await P.waitForTimeout(600);
+ await P.click('#nf-results tr[data-nf="n1"] .nf-sum').catch(()=>{});
+ await P.evaluate(()=>{document.dispatchEvent(new Event('pointerdown'))});
+ await P.click('#nf-results tr[data-nf="n1"] .nf-quick button:has-text("Em divergência")',{force:true});
+ ok(await until(P,()=>{const d=document.getElementById('fat-dlg');return d&&d.open},null,5000),'marcar Em divergência abre a janela do faturamento');
+ const subj=await P.textContent('#fat-subj');ok(/843114/.test(subj)&&/Divergência na NF 843114 — Laticínios <Serra> Azul/.test(subj),'assunto com o número da NF ('+subj+')');
+ ok(await P.evaluate(()=>!document.querySelector('#fat-dlg script,#fat-dlg serra')&&/Faltaram 2 caixas/.test(document.getElementById('fat-body').textContent)),'texto escapado e com a observação');
+ ok(await P.isVisible('.fat-warn'),'sem e-mail: aviso "Cadastre o e-mail do faturamento em Minha conta"');
+ const href0=await P.getAttribute('#fat-mail','href');ok(/^mailto:\?subject=/.test(href0),'sem e-mail: Para vazio no mailto');
+ const sz=await P.evaluate(()=>[...document.querySelectorAll('#fat-dlg .fat-btn')].map(x=>x.getBoundingClientRect().height));ok(sz.length===4&&sz.every(h=>h>=43.5),'4 botões com ≥44 px');
+ await P.click('#fat-copy');await P.waitForTimeout(300);
+ ok(await P.evaluate(()=>/Assunto: Divergência na NF 843114/.test(window.__e99FatCopied||'')),'Copiar texto funciona');
+ await P.click('#fat-later');ok(await P.evaluate(()=>!document.getElementById('fat-dlg')),'Agora não fecha');
+ /* Minha conta */
+ await P.evaluate(()=>go('account'));await P.waitForTimeout(500);
+ ok(await P.isVisible('#fat-email'),'Minha conta tem o campo do e-mail do faturamento');
+ await P.fill('#fat-email','faturamento@exemplo.com.br');await P.click('#fat-form button[type=submit]');await P.waitForTimeout(400);
+ ok(await P.evaluate(()=>state.billingEmail==='faturamento@exemplo.com.br'),'e-mail salvo');
+ await P.evaluate(()=>{nfStatusFilter='';go('nfs')});await P.waitForTimeout(500);
+ ok(await P.$('#nf-results tr[data-nf="n1"] .nf-fat'),'botão "E-mail ao faturamento" na NF em divergência');
+ await P.evaluate(()=>nfToggle('n1',true));await P.waitForTimeout(300);
+ ok(await P.isVisible('#nf-results tr[data-nf="n1"] .nf-fat'),'botão visível na nota aberta');
+ await P.click('#nf-results tr[data-nf="n1"] .nf-fat');
+ ok(await until(P,()=>!!document.getElementById('fat-dlg'),null,3000),'botão reabre o modelo');
+ const href=await P.getAttribute('#fat-mail','href');ok(href.startsWith('mailto:faturamento@exemplo.com.br?subject=')&&/843114/.test(decodeURIComponent(href)),'mailto com o endereço');
+ ok(!(await P.$('.fat-warn')),'com e-mail: sem aviso');
+ ok(await P.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'sem rolagem lateral');
+ ok(!errs.length,'sem erros de página'+(errs.length?': '+errs.join(' | '):''));
+ await b.close()})();

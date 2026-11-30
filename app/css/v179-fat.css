@@ -1,0 +1,14 @@
+/* v179: janela "E-mail para o faturamento" (preto e vermelho, alvos de 44 px) */
+.fat-dlg{background:#0b0b0d;color:#f4f4f5;border:1px solid #3a0d12;border-radius:16px;padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px rgba(229,9,20,.15)}
+.fat-dlg::backdrop{background:rgba(0,0,0,.7)}
+.fat-wrap{padding:18px 16px;display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 34px);box-sizing:border-box}
+.fat-wrap h2{margin:0;font-size:1.15rem;color:#fff}
+.fat-warn{margin:0;padding:10px 12px;border-radius:10px;background:rgba(229,9,20,.14);border:1px solid rgba(229,9,20,.45);color:#ffd5d7;font-size:.92rem}
+.fat-meta{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:.95rem}
+.fat-meta dt{color:#a1a1aa}.fat-meta dd{margin:0;overflow-wrap:anywhere;color:#fff}
+.fat-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;flex:1 1 auto;min-height:120px;max-height:42dvh;background:#141417;border:1px solid #27272a;border-radius:10px;padding:12px;font:inherit;font-size:.92rem;color:#e4e4e7}
+.fat-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fat-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid #3f3f46;background:#18181b;color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;padding:0 12px}
+.fat-btn.primary{background:#e50914;border-color:#e50914;color:#fff;grid-column:1/-1}
+.fat-btn:focus-visible{outline:2px solid #ff4d57;outline-offset:2px}
+.nf-fat{min-height:44px}

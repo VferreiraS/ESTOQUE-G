@@ -49,6 +49,7 @@ const U='http://localhost:8000/index.html';const SH=process.env.SHOTS||'';
   ok(await until(P,()=>state.nfs.find(n=>n.id==='n1').status==='Conferido'&&/Conferido/.test(document.querySelector('#nf-results tr[data-nf="n1"] .nf-sum .badge').textContent)&&document.querySelector('#nf-results tr[data-nf="n1"]').classList.contains('nf-x')&&document.querySelector('#nf-results tr[data-nf="n1"] .nf-quick button[aria-pressed="true"]').textContent==='Conferido'),'iPhone: muda o status pela linha aberta (etiqueta atualiza e a nota continua aberta)');
   await P.evaluate(()=>{[...document.querySelectorAll('#nf-results tr[data-nf="n1"] .nf-quick button')].find(b=>b.textContent==='Em divergência').click()});
   ok(await until(P,()=>{const n=state.nfs.find(n=>n.id==='n1');return n.status==='Em divergência'&&n.notes==='Faltou 1 caixa'}),'iPhone: "Em divergência" pede a descrição como antes');
+  ok(await until(P,()=>!!document.getElementById('fat-dlg'),null,4000),'iPhone: v179 abre o e-mail ao faturamento');await P.evaluate(()=>e99Fat.close());
   /* Abrir e Excluir */
   await P.evaluate(()=>document.querySelector('#nf-results tr[data-nf="n1"] .nf-open').click());await P.waitForTimeout(400);
   ok(await P.evaluate(()=>document.getElementById('modal').open&&document.getElementById('editor').elements.namedItem('number').value==='843114'),'iPhone: Abrir abre o editor da nota');

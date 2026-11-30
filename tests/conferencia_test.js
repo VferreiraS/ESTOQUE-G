@@ -146,7 +146,7 @@ const st=p=>p.evaluate(()=>e99Conf.state());
  ok(await p.isVisible('#cf-assoc-sel'),'gestor/estoque: "Associar a uma NF" depois de finalizar');
  await p.selectOption('#cf-assoc-sel','n1');await p.click('#cf-assoc-go');
  ok(await until(p,()=>{const c=document.getElementById('cf-cmp');return c&&/Divergência: contados 9 de 437/.test(c.textContent)},null,5000),'comparação depois de associar: "contados 9 de 437"');
- await p.click('#cf-mark');ok(await until(p,()=>state.nfs[0].status==='Em divergência'&&/Contados 9 de 437/.test(state.nfs[0].notes)),'"Marcar NF em divergência" com a nota pronta');
+ await p.click('#cf-mark');ok(await until(p,()=>state.nfs[0].status==='Em divergência'&&/Contados 9 de 437/.test(state.nfs[0].notes)),'"Marcar NF em divergência" com a nota pronta');await until(p,()=>!!document.getElementById('fat-dlg'),null,4000);await p.evaluate(()=>window.e99Fat&&e99Fat.close());
  await p.click('#cf-close');ok(await p.evaluate(()=>!document.body.classList.contains('conf-on')&&getComputedStyle(document.getElementById('view')).visibility==='visible'),'fechar o relatório mostra a tela de novo');
  ok(await until(p,()=>!document.querySelector('.conf-banner')&&/Conferências por câmera \(1\)/.test(document.getElementById('conf-cta').textContent),null,4000),'sem aviso de interrompida; lista "Conferências por câmera (1)"');
  await c.close();
