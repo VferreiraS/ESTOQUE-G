@@ -12,3 +12,7 @@
 .fat-btn.primary{background:#e50914;border-color:#e50914;color:#fff;grid-column:1/-1}
 .fat-btn:focus-visible{outline:2px solid #ff4d57;outline-offset:2px}
 .nf-fat{min-height:44px}
+
+/* v180: aviso da chave NF-e com dígito verificador errado (preto e vermelho) */
+.v180-aviso{margin:6px 0 0;padding:10px 12px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;border-radius:10px;border:1px solid #e5162a;background:rgba(229,22,42,.12);color:#ffb3ba;font-weight:600;font-size:15px}
+#editor input[name="accessKey"][aria-invalid="true"]{border-color:#e5162a;box-shadow:0 0 0 2px rgba(229,22,42,.35)}

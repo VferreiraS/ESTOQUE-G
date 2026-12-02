@@ -93,6 +93,9 @@ function find(raw){var q=nt(raw),qd=dig(raw),out={nfs:[],plans:[],corr:[],team:[
   out.plans.sort(function(x,y){return y.p.date.localeCompare(x.p.date)});
   if(!a){(state.corridors||[]).forEach(function(c){if(hit(q,'',['corredor '+c.number,c.sector,c.products||'',nameOf(c.owner)],[]))out.corr.push(c)});
     (state.team||[]).forEach(function(t){if(hit(q,'',[t.name,t.role],[]))out.team.push(t)})}
+  /* v180: soma o que a busca tolerante (MiniSearch) achou com erro de digitação; sem ela fica só a busca antiga */
+  if(W.e99Fuzzy){try{var fz=W.e99Fuzzy(raw),add=function(list,ids,all,key){ids.forEach(function(id){if(list.some(function(x){return (key?x[key]:x).id===id}))return;var o=all.find(function(x){return x.id===id});if(o)list.push(key?{p:o,acts:[]}:o)})};
+    add(out.nfs,fz.nfs,state.nfs||[]);add(out.plans,fz.plans,state.plans||[],'p');if(!a)add(out.team,fz.team,state.team||[])}catch(x){}}
   return out}
 W.e99Find=function(q){var r=find(q);return {nfs:r.nfs.map(function(n){return n.id}),plans:r.plans.map(function(x){return x.p.id}),corridors:r.corr.map(function(c){return c.id}),team:r.team.map(function(t){return t.id})}};
 var dlg=null,LIM=8;
@@ -114,7 +117,7 @@ function flash(sel){setTimeout(function(){var el=D.querySelector(sel);if(!el)ret
 function pick(k,id,a){close();if(k==='nf'){var n=(state.nfs||[]).find(function(x){return x.id===id});if(!n)return;nfStatusFilter='';go('nfs');if(aux()&&!(W.e99Mine&&W.e99Mine(n))){nfQuery=String(n.number);refreshNFs();var s=D.querySelector('#view input[name="nf-busca"]');if(s)s.value=nfQuery;try{nfToggle(id,true)}catch(x){}flash('#nf-results tbody tr');return}try{nfReveal(id)}catch(x){}openEditor('nf',id)}
   else if(k==='plan'){var p=planById(id);if(!p)return;planFilter=p.date;go('plans');flash('#view .plan-card [onclick*="\''+id.replace(/[^a-zA-Z0-9_-]/g,'')+'\'"]')}
   else if(k==='corridor'&&!aux()){go('corridors');openEditor('corridor',id)}else if(k==='person'&&!aux()){go('team');openEditor('person',id)}}
-function open(){if(!authSession)return;ensure();if(!dlg.open)dlg.showModal();var i=D.getElementById('e99-sx-q');i.focus();i.select();paint()}
+function open(){if(!authSession)return;ensure();if(!dlg.open)dlg.showModal();var i=D.getElementById('e99-sx-q');i.focus();i.select();paint();if(W.e99FuzzyLoad&&typeof W.MiniSearch!=='function')W.e99FuzzyLoad().then(function(ok){if(ok&&dlg&&dlg.open)paint()})}
 W.e99Search={open:open,close:close};
 function addBtn(){var tb=D.querySelector('header .toolbar');if(!tb||tb.querySelector('.e99-search-btn'))return;var b=D.createElement('button');b.type='button';b.className='e99-search-btn';b.setAttribute('aria-label','Buscar (Ctrl+K)');b.setAttribute('aria-keyshortcuts','Control+K /');b.innerHTML=IC+'<span class="lbl">Buscar</span><kbd>Ctrl K</kbd>';b.addEventListener('click',open);tb.insertBefore(b,tb.firstChild)}
 D.addEventListener('keydown',function(e){if(!authSession||e.defaultPrevented)return;var k=String(e.key||'').toLowerCase();

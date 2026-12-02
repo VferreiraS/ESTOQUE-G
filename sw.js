@@ -1,6 +1,6 @@
 /* Estoque 99 · service worker: abre sem internet e permite instalar como app. */
 const CACHE_PREFIX = 'estoque99-';
-const CACHE = 'estoque99-v179';
+const CACHE = 'estoque99-v180';
 const VERSION = (CACHE.match(/-v(\d+)$/) || [])[1] || '';
 /* v135: blocos do app (antes inline no index.html). A versão vai no endereço (?v=) para nunca misturar HTML novo com JS velho.
    Arquivo novo em app/ = acrescentar aqui e no index.html. */
@@ -171,6 +171,7 @@ const APP_FILES = [
   'app/css/v175-glass.css',
   'app/css/v178-fx.css',
   'app/js/v179-diverg.js',
+  'app/js/v180-chave.js',
   'app/css/v179-fat.css',
   'app/js/v175-voltar.js',
   'app/js/v175-diario.js',
@@ -192,6 +193,10 @@ const CORE = [
   /* v86: bibliotecas carregadas sob demanda ficam guardadas para funcionar sem internet */
   './vendor/zxing.min.js',
   './vendor/fuse.min.js',
+  /* v180: polyfill barcode-detector (MIT) + zxing-wasm 3.1.8 e MiniSearch 7.2.0 (MIT), sob demanda */
+  './app/vendor/barcode-detector/barcode-detector-ponyfill.js',
+  './app/vendor/barcode-detector/zxing_reader.wasm',
+  './app/vendor/minisearch/minisearch.js',
   './vendor/flatpickr.min.js',
   './vendor/flatpickr.css',
   './vendor/fonts/oswald-latin.woff2',

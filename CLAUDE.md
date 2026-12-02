@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 179 (`meta estoque99-version` + `CACHE` `estoque99-v179` no `sw.js` + `?v=179` nos arquivos `app/`), publicada em 30/11/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 180 (`meta estoque99-version` + `CACHE` `estoque99-v180` no `sw.js` + `?v=180` nos arquivos `app/`), publicada em 02/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v179 | **E-mail ao faturamento na divergência** (pedido do dono). Novo `app/js/v179-diverg.js` + `app/css/v179-fat.css`: quando uma NF passa para "Em divergência" (botão rápido, editor ou conferência — detecta no `save()` após gesto do usuário, só 1 NF por vez) abre a janela "E-mail para o faturamento" com Para/Assunto "Divergência na NF <nº> — <fornecedor>"/corpo cordial (NF, fornecedor, emissão, recebimento, valor, volumes, itens, observação, assinatura + "StoK · Estoque 99"); botões Abrir no e-mail (mailto), Copiar texto, Compartilhar, Agora não. Nada é enviado sozinho. Botão "E-mail ao faturamento" na linha da NF em divergência (`core.js`). E-mail do faturamento em **Minha conta** (só gestor edita), salvo em `state.billingEmail` (dados da conta no aparelho; **não sincroniza** com a equipe — o sync só leva nfs/planos/equipe…). E-mail padrão do faturamento: `FATURAMENTO_EMAIL_PADRAO` no `v179-diverg.js` = vinicius.duarte@lojasg.com.br (vale em todos os aparelhos). Teste `v179_divergencia_test`; `v145_test` ajustado. |
+| v180 | **Leitor de códigos robusto, busca inteligente e chave NF-e** (pedido do dono: projetos públicos). (1) Polyfill **barcode-detector 3.2.5** (MIT) + **zxing-wasm 3.1.8** reader (.wasm 946 KB local; total ~1 MB) em `app/vendor/barcode-detector/`, carregado sob demanda (`e99Need('bdpoly')`) só quando não há `BarcodeDetector` nativo (Safari/iPhone), ao abrir a câmera da conferência (`conf.js` `prepDecoder`/`installPoly`); formatos EAN-13/8, UPC-A, Code128, Code39, ITF, QR, DataMatrix; chave da DANFE (44 dígitos) lida na conferência não conta volume e liga a sessão à NF. (2) **MiniSearch 7.2.0** (MIT) em `app/vendor/minisearch/`, sob demanda ao abrir a busca geral (v132): prefixo + fuzzy 0.2 em NF (nº, fornecedor, CNPJ, chave, itens), planos e equipe; a busca antiga continua. (3) `app/js/v180-chave.js`: `e99Chave.valida/extrai/dv` (módulo 11); no editor da NF aviso "Chave inválida (dígito verificador)" e a chave só preenche campos vazios. transformers.js e tesseract.js novos avaliados e deixados de fora (pesados/lentos no iPhone). Teste `v180_test`. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -76,6 +76,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - v172: Início voltou ao visual da v169 no iPhone (aparece inteiro e responde ao toque); a arte da v170 só volta depois de testada no iPhone.
 - v173: topo do iPhone com logo, StoK / ESTOQUE 99, busca, sino e perfil sem nada por cima de nada.
 - v174: app todo preto e vermelho no iPhone e no PC (todas as telas e o chat); dizer onde ainda aparece outra cor ou texto difícil de ler.
+- v180: câmera da conferência no iPhone real com o polyfill (EAN, Code128 da DANFE, QR); busca do topo com erro de digitação.
 - v179: preencher o e-mail do faturamento (dono vai mandar) e testar "Abrir no e-mail" no iPhone/Outlook do PC.
 - v178: efeitos novos (toque, transições, Brilho premium) fluidos no iPhone real; anel do mouse e luz no cartão no PC da loja; Preferências só com o que vale.
 - v177: som de login logo ao abrir/tocar em "Entrar" no iPhone real (Safari e app da tela inicial) e no PC; abertura só com o S vermelho.

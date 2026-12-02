@@ -8,7 +8,7 @@
 'use strict';
 var D=document,DBN='estoque99-conf',PAIR_MS=600,AUTO_MS=1200,TICK=120,CP_READS=20,CP_MS=60000,KEEP_DAYS=90,MAX_CONFS=200;
 var CODE_OK=/^[0-9A-Za-z\-./ ()+]{0,64}$/;
-var FMT={EAN_13:'E13',EAN_8:'E8',UPC_A:'UA',CODE_128:'C128',ITF:'ITF'},FMT_NAME={E13:'EAN-13',E8:'EAN-8',UA:'UPC-A',C128:'Code 128',ITF:'ITF-14',M:'Manual'};
+var FMT={EAN_13:'E13',EAN_8:'E8',UPC_A:'UA',CODE_128:'C128',ITF:'ITF',CODE_39:'C39',QR_CODE:'QR',DATA_MATRIX:'DM'},FMT_NAME={E13:'EAN-13',E8:'EAN-8',UA:'UPC-A',C128:'Code 128',ITF:'ITF-14',C39:'Code 39',QR:'QR',DM:'DataMatrix',M:'Manual'};
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pad(n,w){return String(n).padStart(w||2,'0')}
 function h32(str){var h=0x811c9dc5;str=String(str||'');for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
@@ -36,6 +36,8 @@ function check(text,format){var f=fmtKey(format),t=String(text==null?'':text).re
   if(f==='UPC_A'&&/^\d{12}$/.test(t)&&gtinOk(t))return {code:t,fmt:'UA'};
   if(f==='ITF'&&/^\d{14}$/.test(t)&&gtinOk(t))return {code:t,fmt:'ITF'};
   if(f==='CODE_128'&&t.length>=4&&t.length<=64&&CODE_OK.test(t))return {code:t,fmt:'C128'};
+  /* v180: Code 39, QR e DataMatrix (leitor nativo ou polyfill barcode-detector) */
+  if((f==='CODE_39'||f==='QR_CODE'||f==='DATA_MATRIX')&&t.length>=4&&t.length<=64&&CODE_OK.test(t))return {code:t,fmt:FMT[f]};
   return null}
 /* ITF-14 e SSCC (Code 128 com AI 00) são sempre etiqueta de caixa: contam direto */
 function boxCode(v){return v.fmt==='ITF'||(v.fmt==='C128'&&/^00\d{18}$/.test(v.code))}
@@ -118,6 +120,11 @@ var cam={stream:null,track:null,timer:0,busy:false,torch:false,wake:null,token:0
   caps:{},adv:{},focus:[],zoom:0,zooms:[],refocusAt:0,okVar:0,cost:0,helpAt:0,since:0,lastOk:0,st:{n:0,blur:0,dark:0,flat:0},tip:false};
 var ZK='lojasg.estoque99.conf-zoom',BLUR_MIN=0.04,HELP_MS=5000;
 function camMsg(t){var el=$i('cf-msg');if(el)el.textContent=t}
+/* v180: chave da DANFE (Code 128 de 44 dígitos) lida na conferência: não conta como volume; associa a NF se a sessão ainda não tem */
+function danfeKey(t,now){t=String(t==null?'':t).trim();if(!/^\d{44}$/.test(t)||!window.e99Chave)return false;var ok=window.e99Chave.valida(t);if(!ok){hint('Chave inválida (dígito verificador). Não contou.',now);return true}
+  var x=window.e99Chave.extrai(t),nf=(state.nfs||[]).find(function(n){return n.accessKey===t})||(state.nfs||[]).find(function(n){return String(Number(String(n.number||'').replace(/\D/g,'')))===x.number&&(!n.cnpj||n.cnpj===x.cnpj)});
+  if(nf&&S&&!S.nf&&!isAuxNow()){S.nf=nf.id;S.assocBy=myName();S.assocAt=nowIso();putMeta().catch(function(){});cp.dirty=true;hint('Chave da DANFE lida: conferência ligada à NF '+nf.number+'. Não conta como volume.',now)}
+  else hint('Chave da DANFE lida (NF '+x.number+'). Não conta como volume.',now);return true}
 function hint(t,now){now=now||performance.now();if(now-M.hintAt<1500)return;M.hintAt=now;camMsg(t)}
 function stopCam(){cam.token++;clearTimeout(cam.timer);if(cam.stream){try{cam.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}}cam.stream=null;cam.track=null;cam.torch=false;cam.adv={};cam.caps={};cam.focus=[];cam.zooms=[];cam.zoom=0;
   if(cam.wake){try{cam.wake.release()}catch(e){}cam.wake=null}var v=$i('cf-video');if(v){try{v.pause()}catch(e){}v.srcObject=null}if(M.st!=='ask')M.st='off';M.cand=null;paintCam()}
@@ -132,8 +139,13 @@ async function prepWasm(){try{if(window.e99Need)await window.e99Need('zxingwasm'
   if(!W.__e99){W.__e99=1;W.prepareZXingModule({overrides:{locateFile:function(p,pre){return /\.wasm$/.test(p)?new URL('vendor/zxing-wasm/zxing_reader.wasm',location.href).href:new URL('vendor/zxing-wasm/'+p,location.href).href}}})}
   var probe=D.createElement('canvas');probe.width=probe.height=8;await Promise.race([W.readBarcodes(probe.getContext('2d').getImageData(0,0,8,8),WOPT),new Promise(function(_,ko){setTimeout(function(){ko(Error('tempo'))},8000)})]);
   cam.wasm=W;cam.engine='zxing-wasm';return true}catch(e){return false}}
+function installPoly(){var A=window.BarcodeDetectionAPI;if(!A||!A.BarcodeDetector||window.BarcodeDetector)return;
+  A.setZXingModuleOverrides({locateFile:function(p,pre){return new URL('app/vendor/barcode-detector/'+p,location.href).href}});A.BarcodeDetector.__e99poly=1;window.BarcodeDetector=A.BarcodeDetector}
+window.e99InstallBdPoly=installPoly;
 async function prepDecoder(){if(window.__confDecode)return;if(cam.reader||cam.bd||cam.wasm)return;
-  try{if(window.BarcodeDetector&&BarcodeDetector.getSupportedFormats){var f=await BarcodeDetector.getSupportedFormats();var want=['ean_13','ean_8','upc_a','code_128','itf'].filter(function(x){return f.indexOf(x)>=0});if(want.indexOf('ean_13')>=0&&want.indexOf('code_128')>=0){cam.bd=new BarcodeDetector({formats:want});cam.engine='nativo';return}}}catch(e){}
+  /* v180: sem BarcodeDetector nativo (Safari/iPhone) carrega o polyfill barcode-detector (MIT) sob demanda, com o .wasm do próprio site */
+  if(!window.BarcodeDetector&&window.e99Need){try{await window.e99Need('bdpoly');installPoly()}catch(e){}}
+  try{if(window.BarcodeDetector&&BarcodeDetector.getSupportedFormats){var f=await BarcodeDetector.getSupportedFormats();var want=['ean_13','ean_8','upc_a','code_128','itf','code_39','qr_code','data_matrix'].filter(function(x){return f.indexOf(x)>=0});if(want.indexOf('ean_13')>=0&&want.indexOf('code_128')>=0){cam.bd=new BarcodeDetector({formats:want});cam.engine=BarcodeDetector.__e99poly?'polyfill':'nativo';return}}}catch(e){}
   if(await prepWasm())return;
   if(typeof ZXing==='undefined'&&window.e99Need)await window.e99Need('zxing');
   var Z=window.ZXing,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.ITF]);h.set(Z.DecodeHintType.ALLOWED_LENGTHS,Int32Array.from([14]));h.set(Z.DecodeHintType.TRY_HARDER,true);
@@ -229,7 +241,7 @@ function hasTorch(){try{var c=cam.track&&cam.track.getCapabilities&&cam.track.ge
 
 /* ---------- máquina de estados ---------- */
 function ruleFor(v){if(boxCode(v))return 1;var r=S.rule.codes[v.code];return r===0||r===1?r:null}
-function feed(r,now){now=now==null?performance.now():now;if(!S||S.status!=='ativa'||M.saving||M.st==='off'||M.st==='ask')return;var seen=!!(r&&r.text);if(seen)M.lastSeen=now;var v=seen?check(r.text,r.format):null;
+function feed(r,now){now=now==null?performance.now():now;if(!S||S.status!=='ativa'||M.saving||M.st==='off'||M.st==='ask')return;var seen=!!(r&&r.text);if(seen)M.lastSeen=now;var v=seen?check(r.text,r.format):null;if(seen&&danfeKey(r.text,now))return;
   if(M.st==='travado'){if(S.mode==='auto'&&!seen&&now-M.lastSeen>=AUTO_MS){rearm('auto')}else{if(v&&v.code!==M.lockCode&&ruleFor(v)!==0&&now-M.otherAt>1500){M.otherAt=now;camMsg('Outro código na tela. Toque em "Próxima caixa" para contar.')}return}}
   if(M.st!=='armado')return;
   if(!seen){if(M.cand&&now-M.cand.t>pairWin())M.cand=null;return}
