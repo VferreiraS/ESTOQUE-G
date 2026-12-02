@@ -387,6 +387,11 @@ service cloud.firestore {
         allow update: if isLojaId(loja) && temAcesso(loja) && isValidDado(request.resource.data, doc) &&
           request.resource.data.cuid == resource.data.cuid && request.resource.data.at >= resource.data.at && (
             (isChat(request.resource.data.c) && resource.data.cuid == request.auth.uid && chatDocOk(request.resource.data, doc)) ||
+            // v181: mensagem temporária vencida (48 h após lida) — qualquer membro com acesso troca o conteúdo por 'X48' (sem apagar o documento);
+            // só mensagens (msgs/eq) enviadas há mais de 48 h; o autor continua sendo o cuid.
+            (request.resource.data.c in ['msgs', 'eq'] && resource.data.c == request.resource.data.c &&
+              resource.data.cuid != request.auth.uid && request.resource.data.del == false && request.resource.data.d == 'X48' &&
+              resource.data.at < request.time.toMillis() - 172800000 && chatDocOk(request.resource.data, doc)) ||
             (isSocial(request.resource.data.c) && (
               (resource.data.cuid == request.auth.uid &&
                 (request.resource.data.c != 'perfis' || doc == 'perfis_' + request.auth.uid)) ||

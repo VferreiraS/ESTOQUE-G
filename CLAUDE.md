@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 180 (`meta estoque99-version` + `CACHE` `estoque99-v180` no `sw.js` + `?v=180` nos arquivos `app/`), publicada em 02/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 181 (`meta estoque99-version` + `CACHE` `estoque99-v181` no `sw.js` + `?v=181` nos arquivos `app/`), publicada em 02/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v180 | **Leitor de códigos robusto, busca inteligente e chave NF-e** (pedido do dono: projetos públicos). (1) Polyfill **barcode-detector 3.2.5** (MIT) + **zxing-wasm 3.1.8** reader (.wasm 946 KB local; total ~1 MB) em `app/vendor/barcode-detector/`, carregado sob demanda (`e99Need('bdpoly')`) só quando não há `BarcodeDetector` nativo (Safari/iPhone), ao abrir a câmera da conferência (`conf.js` `prepDecoder`/`installPoly`); formatos EAN-13/8, UPC-A, Code128, Code39, ITF, QR, DataMatrix; chave da DANFE (44 dígitos) lida na conferência não conta volume e liga a sessão à NF. (2) **MiniSearch 7.2.0** (MIT) em `app/vendor/minisearch/`, sob demanda ao abrir a busca geral (v132): prefixo + fuzzy 0.2 em NF (nº, fornecedor, CNPJ, chave, itens), planos e equipe; a busca antiga continua. (3) `app/js/v180-chave.js`: `e99Chave.valida/extrai/dv` (módulo 11); no editor da NF aviso "Chave inválida (dígito verificador)" e a chave só preenche campos vazios. transformers.js e tesseract.js novos avaliados e deixados de fora (pesados/lentos no iPhone). Teste `v180_test`. |
+| v181 | **Mensagens do chat temporárias** (pedido do dono: somem 48 h depois de lidas, em todas as conversas, inclusive as já enviadas). Novo `app/js/v181-temp.js` (`e99Temp`): vence 48 h depois de lida por **todos** os destinatários (privada: o outro; grupo/equipe: membros atuais menos o autor); hora da leitura = última leitura conhecida de cada um (recibo `rcpt_` da v138; na equipe o `lidos/{uid}.at` passou a levar a hora: `ISO|ms36`), limitada pela 1ª vez que o aparelho viu tudo lido (a menor); alguém sem ler = fica. Limpeza ao abrir o chat, ao chegar atualização e a cada 10 min (até 20 por passada). Vencida: some da tela e do aparelho (IndexedDB/`cv-gone`); na nuvem o **autor** apaga (equipe: `eq_m`/`eq_a` com del; privadas/grupos: conteúdo `X48` e anexos `E2F:`), reações minhas saem; fixada vencida sai do topo. Quem não é autor tenta `X48`: **só passa depois do deploy das regras da v181** (`firestore.rules`: qualquer membro troca por 'X48' mensagem msgs/eq com mais de 48 h) — dono roda `firebase deploy --only firestore:rules`. Aviso "Mensagens somem 48 h depois de lidas." no topo e relógio ⏱ com tempo restante no balão lido. Teste `v181_temp_test`. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -76,6 +76,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - v172: Início voltou ao visual da v169 no iPhone (aparece inteiro e responde ao toque); a arte da v170 só volta depois de testada no iPhone.
 - v173: topo do iPhone com logo, StoK / ESTOQUE 99, busca, sino e perfil sem nada por cima de nada.
 - v174: app todo preto e vermelho no iPhone e no PC (todas as telas e o chat); dizer onde ainda aparece outra cor ou texto difícil de ler.
+- v181: chat temporário no iPhone/PC reais (aviso, relógio, mensagem some 48 h depois de lida por todos); **deploy das regras** `firebase deploy --only firestore:rules` para quem não é autor apagar na nuvem.
 - v180: câmera da conferência no iPhone real com o polyfill (EAN, Code128 da DANFE, QR); busca do topo com erro de digitação.
 - v179: preencher o e-mail do faturamento (dono vai mandar) e testar "Abrir no e-mail" no iPhone/Outlook do PC.
 - v178: efeitos novos (toque, transições, Brilho premium) fluidos no iPhone real; anel do mouse e luz no cartão no PC da loja; Preferências só com o que vale.

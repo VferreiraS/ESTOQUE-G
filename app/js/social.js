@@ -23,6 +23,9 @@ function mentionedIn(text){var t=normalText(text);return persons().filter(functi
 var sendBefore=window.chatSend;if(typeof sendBefore==='function')window.chatSend=async function(text){var ok=await sendBefore.apply(this,arguments);try{if(ok)typing(true)}catch(x){}return ok};
 
 /* ---------- digitando… ---------- */
+var lidosAll={};/* v181: todos os "lidos" (eu incluído) para as mensagens temporárias; a mensagem fixada vencida sai do topo */
+window.e99Lidos=function(){return lidosAll};window.e99PinnedId=function(){return pinned&&pinned.msg||''};
+window.e99Unpin=async function(){var c=await cdb();if(!c)return;try{await c.col('fixada').doc('atual').delete();pinned=null;paintPin()}catch(x){}};
 var tyAt=0,typers={},tyUnsub=null,rdUnsub=null,rcUnsub=null,pinUnsub=null,subSid='',readers={},reacts={},pinned=null,lastRead='',lastReadAt=0;
 async function typing(stop){var c=await cdb();if(!c)return;var now=Date.now();if(!stop&&now-tyAt<3000)return;tyAt=stop?0:now;try{await c.col('digitando').doc(c.uid).set({nome:myName(),at:stop?0:now})}catch(x){}}
 document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='chat-text'){if(ev.target.value.trim())typing(false);mentionSuggest(ev.target)}});
@@ -34,7 +37,7 @@ setInterval(function(){if(page==='chat'&&!document.hidden)paintTyping()},1500);
 /* ---------- ouvir a nuvem da equipe ---------- */
 async function subscribe(){var c=await cdb();if(!c){return}if(subSid===c.sid&&tyUnsub)return;[tyUnsub,rdUnsub,rcUnsub,pinUnsub].forEach(function(f){if(f)f()});subSid=c.sid;
   tyUnsub=c.col('digitando').onSnapshot(function(q){typers={};q.forEach(function(d){if(d.id!==c.uid)typers[d.id]=d.data()});if(page==='chat')paintTyping()},function(){});
-  rdUnsub=c.col('lidos').onSnapshot(function(q){readers={};q.forEach(function(d){if(d.id!==c.uid)readers[d.id]=d.data()});decorate()},function(){});
+  rdUnsub=c.col('lidos').onSnapshot(function(q){readers={};lidosAll={};q.forEach(function(d){lidosAll[d.id]=d.data();if(d.id!==c.uid)readers[d.id]=d.data()});decorate();if(window.e99ChatSweep)window.e99ChatSweep()},function(){});
   rcUnsub=c.col('reacoes').orderBy('at','desc').limit(600).onSnapshot(function(q){reacts={};q.forEach(function(d){var x=d.data();if(REACT_OK.indexOf(x.emoji)<0)return;(reacts[x.msg]=reacts[x.msg]||[]).push({uid:x.uid,emoji:x.emoji,nome:x.nome})});decorate()},function(){});
   pinUnsub=c.col('fixada').doc('atual').onSnapshot(function(d){pinned=d.exists?d.data():null;paintPin()},function(){})}
 setInterval(function(){if(!document.hidden&&authSession&&T()&&window.e99Cloud&&window.e99Cloud.user())subscribe()},5000);
@@ -53,7 +56,7 @@ function decorateNow(){var box=document.getElementById('chat-list');if(!box)retu
     var s=document.createElement('span');s.className='seen-by';s.innerHTML=who.length?'Lida por '+e(who.slice(0,4).join(', '))+(who.length>4?' e mais '+(who.length-4):''):'Entregue';last.appendChild(s)}
   markRead(box)}
 async function markRead(box){if(page!=='chat'||document.hidden)return;var all=box.querySelectorAll('.chat-msg[data-at]');if(!all.length)return;var at=all[all.length-1].getAttribute('data-at');if(!at||at<=lastRead||Date.now()-lastReadAt<4000)return;
-  var c=await cdb();if(!c)return;lastRead=at;lastReadAt=Date.now();try{await c.col('lidos').doc(c.uid).set({nome:myName(),at:String(at).slice(0,40)})}catch(x){}}
+  var c=await cdb();if(!c)return;lastRead=at;lastReadAt=Date.now();var v=window.e99Temp?e99Temp.lidoAt(at):String(at).slice(0,40);try{await c.col('lidos').doc(c.uid).set({nome:myName(),at:v});lidosAll[c.uid]={nome:myName(),at:v}}catch(x){}}
 function watch(){var box=document.getElementById('chat-list');if(!box||box.__social)return;box.__social=1;new MutationObserver(decorate).observe(box,{childList:true});decorate()}
 setInterval(function(){if(page==='chat'&&!document.hidden){watch();paintPin()}},700);
 

@@ -69,7 +69,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)watc
 function disconnect(){if(unsub){try{unsub()}catch(e){}unsub=null}connKey='';connected=false}
 function bcat(l){var n=0;l.forEach(function(x){n+=x.length});var o=new Uint8Array(n),k=0;l.forEach(function(x){o.set(x,k);k+=x.length});return o}
 async function receive(doc,t){if(!t||t!==team)return;var x=doc.data(),id=String(doc.id).slice(5);if(!x||x.c!=='eq'||!okId(id))return;
-  if(x.del){/* o autor apagou para todos: o documento ficou vazio na nuvem */if(delSet().indexOf(id)>=0)return;var had=await origOf(t,id);await dropLocal(t,id);if(had&&t===team){if(page==='chat'){await paint(false);window.e99ChatSay('Uma mensagem foi apagada por '+had.msg.from+'.')}badges()}return}
+  if(x.del||x.d==='X48'){/* o autor apagou para todos (ou a v181 apagou a vencida): o documento ficou vazio na nuvem */if(delSet().indexOf(id)>=0)return;var had=await origOf(t,id);var quiet=x.d==='X48'||(had&&tempLeft(had.rec,had.msg)!=null&&tempLeft(had.rec,had.msg)<=0);await dropLocal(t,id);if(quiet){if(t===team&&page==='chat')await paint(false);badges();return}if(had&&t===team){if(page==='chat'){await paint(false);window.e99ChatSay('Uma mensagem foi apagada por '+had.msg.from+'.')}badges()}return}
   var d=String(x.d||'');if(d.indexOf('E99D:')===0){await recvDel(d,t,x);return}
   var msg=await decMsg(d);if(!msg||msg.id!==id||t!==team)return;
   if(delSet().indexOf(msg.id)>=0)return;var att=(msg.img||msg.audio||msg.file)&&msg.pn;
@@ -77,7 +77,7 @@ async function receive(doc,t){if(!t||t!==team)return;var x=doc.data(),id=String(
   if(own[msg.id]||x.by===connKey.split('|')[0]){/* minha própria mensagem: quem envia já guarda; se a confirmação do envio se perdeu (ou enviei de outro aparelho), guarda pelo eco */
     if(!exists){await putMsg({topic:t.topic,id:msg.id,at:msg.at||new Date().toISOString(),payload:d,mine:true,hasImg:false,rx:Date.now()});if(att)await fetchAtt(msg.id,msg.pn);var fi=-1;failed.forEach(function(f,k){if(f.id===msg.id)fi=k});if(fi>=0){failed.splice(fi,1);outDel(msg.id)}if(page==='chat')paint(true)}return}
   if(exists){if(att&&!exists.hasImg)fetchAtt(msg.id,msg.pn);return}
-  await putMsg({topic:t.topic,id:msg.id,at:msg.at||new Date().toISOString(),payload:d,mine:false,hasImg:false,rx:Date.now()});
+  await putMsg({topic:t.topic,id:msg.id,at:msg.at||new Date().toISOString(),payload:d,mine:false,hasImg:false,rx:Date.now(),u:String(x.by||'').slice(0,128)});if(window.e99ChatSweep)window.e99ChatSweep();
   if(att)await fetchAtt(msg.id,msg.pn);
   trim();if(page==='chat'&&!document.hidden){markRead();if(!stuck)newCount++;announce(msg);paint(false)}else{badges();notifyNew(msg)}}
 async function fetchAtt(id,pn){try{var c=cx(),t=team;if(!c||!t)return;var l=[];for(var i=0;i<pn;i++){var s=await c.L().collection('dados').doc('eq_a~'+id+'~'+i).get();var x=s.exists&&s.data();if(!x||x.del||typeof x.d!=='string')throw Error('falta');l.push(un64(x.d))}if(t!==team)return;await putImg(id,bcat(l).buffer);var rec=await cop('msgs','readonly',function(st){return st.get(team.topic+'|'+id)});if(rec){rec.hasImg=true;await putMsg(rec)}if(page==='chat')paint(false)}catch(e){}}
@@ -206,7 +206,35 @@ async function paint(scroll){var box=document.getElementById('chat-list');if(!bo
   /* v165: última bolha de cada sequência do mesmo remetente (rabinho do iMessage) */
   var cm=box.querySelectorAll('.chat-msg');for(var q=0;q<cm.length;q++){var nx=cm[q].nextElementSibling;if(!(nx&&nx.classList.contains('chat-msg')&&nx.classList.contains('cont'))){cm[q].classList.add('seq-end');if(!cm[q].classList.contains('mine')&&cm[q].hasAttribute('data-id')&&window.profChip){var sv=document.createElement('span');sv.className='chat-sav';sv.setAttribute('aria-hidden','true');sv.innerHTML=window.profChip(cm[q].getAttribute('data-from')||'?');var sb=sv.querySelector('button');if(sb)sb.tabIndex=-1;cm[q].appendChild(sv)}}}
   searchApply();
+  tempNote(box);tempDecor();if(window.e99ChatSweep)window.e99ChatSweep();
   settle(box);jumpBtn(box)}
+
+/* ---------- v181: mensagens temporárias (somem 48 h depois de lidas por todos) ----------
+   Destinatários = membros atuais da loja na nuvem menos o autor. Leitura = lidos/{uid}.at ('ISO|ms36', v181) cobrindo a mensagem.
+   Vencida: some da tela e do aparelho; na nuvem o autor marca eq_m/eq_a como apagados (regras atuais); os outros tentam 'X48'
+   (só passa depois do deploy das regras da v181). A fixada vencida sai do topo. Uma passada, até 20 por vez. */
+var tLeft={},swT=0,swRun=false,triedX={};
+function tempTimes(r,m){var c=cx();if(!c||!window.e99Temp||!window.e99CloudMembers)return null;var ms=window.e99CloudMembers().filter(function(x){return x&&x.uid}).map(function(x){return x.uid});if(!ms.length)return null;
+  var au=r.mine?c.uid:(r.u||'');if(!au){var f=window.e99CloudMembers().filter(function(x){return x&&x.uid&&x.nome===m.from})[0];au=f?f.uid:''}
+  var L=window.e99Lidos?window.e99Lidos():{},at=String(m.at||r.at||'');return ms.filter(function(u){return u!==au}).map(function(u){var x=L[u];if(!x)return null;var p=e99Temp.lidoParse(x.at);return p.at>=at?p.t:null})}
+function tempLeft(r,m){var tm=tempTimes(r,m);return tm&&tm.length?e99Temp.left('eq|'+r.topic+'|'+r.id,tm):null}
+function pendKey(t){return 'lojasg.estoque99.temp-pend:'+t.topic}
+function pendGet(t){try{var l=JSON.parse(localStorage.getItem(pendKey(t))||'[]');return Array.isArray(l)?l:[]}catch(e){return []}}
+function pendSet(t,l){try{if(l.length)localStorage.setItem(pendKey(t),JSON.stringify(l.slice(-200)));else localStorage.removeItem(pendKey(t))}catch(e){}}
+async function cloudGone(c,p){/* p = {id, pn, mine, u} */var D=c.L().collection('dados');
+  if(p.mine){var b=c.db.batch(),w=eqDoc(c,'eq_m~'+p.id,'',true);b.set(w.ref,w.data);for(var i=0;i<(p.pn||0);i++){var w2=eqDoc(c,'eq_a~'+p.id+'~'+i,'',true);b.set(w2.ref,w2.data)}await wait(b.commit(),12000);return true}
+  if(!p.u||triedX[p.id])return true;triedX[p.id]=1;var w3=eqDoc(c,'eq_m~'+p.id,'X48',false);w3.data.cuid=p.u;try{await wait(w3.ref.set(w3.data),12000)}catch(e){}return true}
+async function sweep(){if(swRun||!team||!window.e99Temp)return;swRun=true;try{var t=team,c=cx(),l=await allMsgs(),n=0,tl={},pin=window.e99PinnedId?window.e99PinnedId():'',pend=pendGet(t);
+  for(var i=0;i<l.length&&t===team;i++){var r=l[i],k=t.topic+'|'+r.id,m=mem[k]||(mem[k]=await decMsg(r.payload));if(!m)continue;var lf=tempLeft(r,m);if(lf==null)continue;if(lf>0){tl[r.id]=lf;continue}
+    if(n>=20)continue;n++;if(c)pend.push({id:r.id,pn:m.pn||0,mine:!!r.mine,u:r.u||''});if(pin===r.id&&window.e99Unpin)window.e99Unpin();await dropLocal(t,r.id);e99Temp.forget('eq|'+r.topic+'|'+r.id)}
+  if(c&&pend.length){var rest=[];for(var j=0;j<pend.length;j++){var ok=false;if(j<20){try{ok=await cloudGone(c,pend[j])}catch(e){ok=false}}if(!ok)rest.push(pend[j])}pendSet(t,rest)}else if(pend.length)pendSet(t,pend);
+  tLeft=tl;if(n&&t===team){if(page==='chat')await paint(false);badges()}tempDecor()}finally{swRun=false}}
+window.e99ChatSweep=function(){clearTimeout(swT);swT=setTimeout(sweep,1500)};window.e99ChatSweepNow=async function(){while(swRun)await new Promise(function(r){setTimeout(r,100)});return sweep()};window.e99ChatTempLeft=function(){return tLeft};window.e99ChatTempDbg=async function(){if(!team)return 'sem equipe';var l=await allMsgs(),o=[];for(var i=0;i<l.length;i++){var r=l[i],m=mem[team.topic+'|'+r.id]||await decMsg(r.payload);if(m)o.push({id:r.id,at:m.at,mine:!!r.mine,t:tempTimes(r,m)})}return {cx:!!cx(),mem:(window.e99CloudMembers?e99CloudMembers():[]).map(function(x){return x.uid+':'+x.nome}),lidos:window.e99Lidos?e99Lidos():{},l:o}};
+setInterval(function(){if(authSession&&team&&!document.hidden)window.e99ChatSweep()},600000);
+function tempNote(box){if(!window.e99Temp||!box||!box.parentNode)return;var w=box.parentNode;if(w.querySelector(':scope>.e99-temp-note'))return;var d=document.createElement('div');d.innerHTML=e99Temp.note();box.before(d.firstChild)}
+function tempDecor(){var box=document.getElementById('chat-list');if(!box||!window.e99Temp)return;box.querySelectorAll('.chat-msg[data-id]').forEach(function(el){var id=el.getAttribute('data-id'),o=el.querySelector('.e99-tl'),v=tLeft[id];
+  if(v==null){if(o)o.remove();return}var h=e99Temp.clock(v);if(o){if(o.title!==e99Temp.fmt(v)){var d0=document.createElement('div');d0.innerHTML=h;o.replaceWith(d0.firstChild)}return}var d=document.createElement('div');d.innerHTML=h;var mt=el.querySelector('.chat-meta,.when');(mt||el).appendChild(d.firstChild)})}
+setInterval(function(){if(page==='chat'&&!document.hidden)tempDecor()},30000);
 /* ---------- v106: rolagem ---------- */
 /* stuck = a lista está no fim: mensagem nova rola junto. Se a pessoa subiu para ler, não pula: aparece "N novas mensagens". */
 function calm(){return document.body.classList.contains('fx-off')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
