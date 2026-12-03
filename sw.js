@@ -1,6 +1,6 @@
 /* Estoque 99 · service worker: abre sem internet e permite instalar como app. */
 const CACHE_PREFIX = 'estoque99-';
-const CACHE = 'estoque99-v181';
+const CACHE = 'estoque99-v182';
 const VERSION = (CACHE.match(/-v(\d+)$/) || [])[1] || '';
 /* v135: blocos do app (antes inline no index.html). A versão vai no endereço (?v=) para nunca misturar HTML novo com JS velho.
    Arquivo novo em app/ = acrescentar aqui e no index.html. */
@@ -172,6 +172,8 @@ const APP_FILES = [
   'app/css/v178-fx.css',
   'app/js/v179-diverg.js',
   'app/js/v180-chave.js',
+  'app/css/v182-bloqueio.css',
+  'app/js/v182-bloqueio.js',
   'app/js/v181-temp.js',
   'app/css/v179-fat.css',
   'app/js/v175-voltar.js',

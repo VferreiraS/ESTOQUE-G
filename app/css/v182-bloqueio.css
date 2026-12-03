@@ -1,0 +1,24 @@
+/* v182 · Tela de bloqueio do app no computador: preto e vermelho, sem efeitos pesados, alvos de 44 px. */
+body.e99-locked>*:not(#e99-lock):not(script):not(style){visibility:hidden!important}
+body.e99-locked{overflow:hidden!important}
+#e99-lock{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:#000;color:#f5f5f5;font-family:inherit}
+#e99-lock .lk-card{width:min(420px,100%);background:#0b0b0b;border:1px solid rgba(245,0,1,.45);border-radius:18px;padding:28px 24px;box-shadow:0 20px 60px -20px rgba(245,0,1,.35);text-align:center}
+#e99-lock .lk-logo{width:72px;height:72px;display:block;margin:0 auto 10px}
+#e99-lock h1{font-size:22px;margin:4px 0;color:#fff}
+#e99-lock .lk-acc{margin:0 0 18px;color:#d0d0d0;font-size:15px}
+#e99-lock form{display:flex;flex-direction:column;gap:10px;text-align:left}
+#e99-lock label{font-size:14px;color:#e6e6e6}
+#e99-lock input[type=password]{min-height:44px;padding:10px 12px;font-size:16px;border-radius:10px;border:1px solid #555;background:#111;color:#fff}
+#e99-lock input[type=password]:focus{outline:2px solid #f50001;outline-offset:2px;border-color:#f50001}
+#e99-lock button{min-height:44px;border-radius:10px;font-size:16px;cursor:pointer;border:1px solid #f50001;background:#111;color:#fff;padding:10px 14px;width:100%;margin-top:10px}
+#e99-lock button.lk-main{background:#d9140b;border-color:#d9140b;font-weight:700;margin-top:4px}
+#e99-lock button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#e99-lock button:disabled,#e99-lock input:disabled{opacity:.55;cursor:not-allowed}
+#e99-lock .lk-link{background:transparent;border-color:#333;color:#d0d0d0;font-size:14px}
+#e99-lock .lk-msg{min-height:20px;color:#ff6a6a;font-size:14px;margin:12px 0 0}
+#e99-lock .lk-note{color:#9a9a9a;font-size:13px;margin:8px 0 0}
+#e99-lock .lk-hint{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.e99-lock-now{min-height:44px}
+#e99-lock-panel .lk-row{display:flex;align-items:center;gap:10px;min-height:44px}
+#e99-lock-panel select{min-height:44px}
+@media (max-width:899px),(pointer:coarse){.e99-lock-now{display:none!important}}

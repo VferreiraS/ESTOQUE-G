@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 181 (`meta estoque99-version` + `CACHE` `estoque99-v181` no `sw.js` + `?v=181` nos arquivos `app/`), publicada em 02/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 182 (`meta estoque99-version` + `CACHE` `estoque99-v182` no `sw.js` + `?v=182` nos arquivos `app/`), publicada em 03/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v181 | **Mensagens do chat temporárias** (pedido do dono: somem 48 h depois de lidas, em todas as conversas, inclusive as já enviadas). Novo `app/js/v181-temp.js` (`e99Temp`): vence 48 h depois de lida por **todos** os destinatários (privada: o outro; grupo/equipe: membros atuais menos o autor); hora da leitura = última leitura conhecida de cada um (recibo `rcpt_` da v138; na equipe o `lidos/{uid}.at` passou a levar a hora: `ISO|ms36`), limitada pela 1ª vez que o aparelho viu tudo lido (a menor); alguém sem ler = fica. Limpeza ao abrir o chat, ao chegar atualização e a cada 10 min (até 20 por passada). Vencida: some da tela e do aparelho (IndexedDB/`cv-gone`); na nuvem o **autor** apaga (equipe: `eq_m`/`eq_a` com del; privadas/grupos: conteúdo `X48` e anexos `E2F:`), reações minhas saem; fixada vencida sai do topo. Quem não é autor tenta `X48`: **só passa depois do deploy das regras da v181** (`firestore.rules`: qualquer membro troca por 'X48' mensagem msgs/eq com mais de 48 h) — dono roda `firebase deploy --only firestore:rules`. Aviso "Mensagens somem 48 h depois de lidas." no topo e relógio ⏱ com tempo restante no balão lido. Teste `v181_temp_test`. |
+| v182 | **Bloqueio do app no computador** (pedido do dono: impedir uso por acesso remoto no PC da empresa). `app/js/v182-bloqueio.js` + `app/css/v182-bloqueio.css`, só no PC (pointer fine e largura ≥ 900 px). Tela preta/vermelha com logo, conta e senha (confere com `authDecrypt`) ou Windows Hello (`bioUnwrap`, UV obrigatória). Bloqueia após X min sem uso (padrão 5; gestor escolhe 1/5/10/15 em Minha conta → "Bloqueio no computador", só gestor desliga; `e99-lock-on`/`e99-lock-min` no aparelho), aba oculta > 30 s, entrada sem digitar senha (sessão lembrada), Ctrl+L ou botão "🔒 Bloquear" no topo. Bloqueado: app `inert`+`aria-hidden`+invisível, `#view` esvaziado (redesenha ao abrir; o `state` decifrado continua na memória), atalhos bloqueados, título "StoK · bloqueado", notificações sem conteúdo; vale para todas as abas (BroadcastChannel/storage). 5 erros → espera 30 s, 1 min, 5 min. Testes antigos rodam com `e99-test-nolock` (lib.js). Teste `v182_bloqueio_test`. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -76,6 +76,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - v172: Início voltou ao visual da v169 no iPhone (aparece inteiro e responde ao toque); a arte da v170 só volta depois de testada no iPhone.
 - v173: topo do iPhone com logo, StoK / ESTOQUE 99, busca, sino e perfil sem nada por cima de nada.
 - v174: app todo preto e vermelho no iPhone e no PC (todas as telas e o chat); dizer onde ainda aparece outra cor ou texto difícil de ler.
+- v182: bloqueio no PC da loja: Ctrl+L, sem uso 5 min, minimizar > 30 s; Windows Hello no PC real; confirmar que por AnyDesk/RDP o Hello não abre.
 - v181: chat temporário no iPhone/PC reais (aviso, relógio, mensagem some 48 h depois de lida por todos); **deploy das regras** `firebase deploy --only firestore:rules` para quem não é autor apagar na nuvem.
 - v180: câmera da conferência no iPhone real com o polyfill (EAN, Code128 da DANFE, QR); busca do topo com erro de digitação.
 - v179: preencher o e-mail do faturamento (dono vai mandar) e testar "Abrir no e-mail" no iPhone/Outlook do PC.
