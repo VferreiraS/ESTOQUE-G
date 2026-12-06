@@ -13,7 +13,11 @@
       "README.md",
       "tests/**",
       "scratchpad/**",
-      "**/*.log"
+      "**/*.log",
+      "docs/**",
+      "scripts/**",
+      "push/**",
+      "apps-script/**"
     ],
     "headers": [
       {

@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 184 (`meta estoque99-version` + `CACHE` `estoque99-v184` no `sw.js` + `?v=184` nos arquivos `app/`), publicada em 06/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 185 (`meta estoque99-version` + `CACHE` `estoque99-v185` no `sw.js` + `?v=185` nos arquivos `app/`), publicada em 06/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v182 | **Bloqueio do app no computador** (pedido do dono: impedir uso por acesso remoto no PC da empresa). `app/js/v182-bloqueio.js` + `app/css/v182-bloqueio.css`, só no PC (pointer fine e largura ≥ 900 px). Tela preta/vermelha com logo, conta e senha (confere com `authDecrypt`) ou Windows Hello (`bioUnwrap`, UV obrigatória). Bloqueia após X min sem uso (padrão 5; gestor escolhe 1/5/10/15 em Minha conta → "Bloqueio no computador", só gestor desliga; `e99-lock-on`/`e99-lock-min` no aparelho), aba oculta > 30 s, entrada sem digitar senha (sessão lembrada), Ctrl+L ou botão "🔒 Bloquear" no topo. Bloqueado: app `inert`+`aria-hidden`+invisível, `#view` esvaziado (redesenha ao abrir; o `state` decifrado continua na memória), atalhos bloqueados, título "StoK · bloqueado", notificações sem conteúdo; vale para todas as abas (BroadcastChannel/storage). 5 erros → espera 30 s, 1 min, 5 min. Testes antigos rodam com `e99-test-nolock` (lib.js). Teste `v182_bloqueio_test`. |
+| v185 | **Correções de auditoria** (pedido do dono: analisar tudo que não funciona e consertar). HTML válido (saiu um `</style>` órfão no `index.html`), nome/ícone consistentes (`application-name` = StoK; favicon atual v159 em Privacidade/Termos), README atualizado (estava na v128), `tests/run.sh` agora roda também `v180_test`, `push_worker_test` e `relatorio_email_gs_test`, Firebase Hosting não publica mais `docs/`, `scripts/`, `push/` e `apps-script/`, e `scripts/hybrid-admin.js` voltou a ser JS válido e igual ao do app (estava com `<script>` e política de senha antiga). Sem mudança de comportamento do app. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 

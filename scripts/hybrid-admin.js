@@ -1,4 +1,4 @@
-<script id="hybrid-admin-js">
+
 (function(){
 'use strict';
 /* Híbrido v78: backup cifrado + gestor redefine senha de auxiliar (com código de recuperação). */
@@ -30,13 +30,13 @@ window.authAdminResetPassword=async function(index){
   if(code===null)return;
   code=String(code).trim().toUpperCase().replace(/\s+/g,'');
   if(!code){notify('Informe o código.');return}
-  var pass=window.prompt('Nova senha para "'+row.login+'" (4 a 8 números):','');
+  var pass=window.prompt('Nova senha para "'+row.login+'" (8+ caracteres, com letras e números):','');
   if(pass===null)return;
   var pass2=window.prompt('Confirme a nova senha:','');
   if(pass2===null)return;
   try{
     if(typeof authPasswordCheck==='function')authPasswordCheck(pass,pass2);
-    else if(pass!==pass2||!/^[0-9]{4,8}$/.test(pass))throw Error('Senha inválida (4 a 8 números).');
+    else if(pass!==pass2||!(authPasswordStrong(pass)||(authWeakTestOK()&&authPinOld(pass))))throw Error('Senha inválida (8+ caracteres, com letras e números).');
   }catch(e){notify(e.message||'Senha inválida.');return}
   try{
     var bits=await authUnwrapRecovery(code,record.login,record.recovery);
@@ -55,6 +55,7 @@ window.authAdminResetPassword=async function(index){
     var payload={
       store:opened.payload.store,
       role:opened.payload.role,
+      email:opened.payload.email||undefined,
       ai:typeof aiNormalize==='function'?aiNormalize(opened.payload.ai):opened.payload.ai,
       learn:typeof learnNormalize==='function'?learnNormalize(opened.payload.learn):opened.payload.learn,
       state:opened.payload.state
@@ -72,7 +73,10 @@ window.authAdminResetPassword=async function(index){
 };
 
 /** Backup cifrado da conta atual na nuvem (Firebase), se disponível. */
+/* v89: desligado. A função 'fb' não existe neste bloco e a nuvem não tem regra para 'backups', então nada era enviado
+   (e a tela dizia "enviado"). Fica desligado até existir backup + restauração de verdade. */
 async function hyCloudBackupRecord(record){
+  return false;
   if(!record||!record.login)return;
   try{
     var d=typeof fb==='function'?await fb():null;
@@ -100,8 +104,7 @@ async function hyCloudBackupRecord(record){
 window.hyBackupMyAccount=async function(){
   if(!authSession||!authSession.record){notify('Entre na conta.');return}
   try{
-    await hyCloudBackupRecord(authSession.record);
-    notify('Backup cifrado enviado à nuvem (se o Firebase permitir).');
+    if(window.e99Backup){await window.e99Backup.now(true);return}notify('Backup na nuvem indisponível neste momento.');
   }catch(e){notify('Backup indisponível neste momento.')}
 };
 
@@ -123,9 +126,8 @@ if(_hyAdm){
     try{
       if(!authSession||authSession.payload.role!=='gestor')return h;
       var rows=typeof authAccounts==='function'?authAccounts():[];
-      var extra='<div class="panel help" style="margin-top:16px"><h2>Redefinir senha (híbrido)</h2>';
+      var extra='<div class="panel help" style="margin-top:16px"><h2>Redefinir senha de um auxiliar</h2>';
       extra+='<p class="small">Se um auxiliar perdeu a senha, use o <b>código de recuperação</b> dele (gerado na criação da conta ou em Minha conta). Os dados cifrados são preservados. Só funciona para contas <b>neste aparelho</b>.</p>';
-      extra+='<p><button type="button" onclick="hyBackupMyAccount()">Fazer backup cifrado da minha conta</button></p>';
       var list=rows.map(function(r,i){
         if(r.key===authSession.storeKey||hyProtected(r.login))return '';
         return '<div class="panel help" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">'
@@ -138,4 +140,3 @@ if(_hyAdm){
   };
 }
 })();
-</script>
