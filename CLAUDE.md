@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 182 (`meta estoque99-version` + `CACHE` `estoque99-v182` no `sw.js` + `?v=182` nos arquivos `app/`), publicada em 03/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 184 (`meta estoque99-version` + `CACHE` `estoque99-v184` no `sw.js` + `?v=184` nos arquivos `app/`), publicada em 06/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -114,3 +114,5 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 1. Atualizar a linha da última versão e a lista de pendências nesta seção. **A cada versão nova, a linha anterior sai do CLAUDE.md e vai para `docs/HISTORICO.md`** (tabela de versões); o CLAUDE.md fica só com a última.
 2. Commit com mensagem clara (`docs: briefing Claude — vXX …`).
 3. Se a mudança for grande, acrescentar 3–5 linhas em “O que o Claude precisa melhorar”.
+
+> **v184 (06/12/2026):** a versão antiga "Lojas G" entrou no `main` pelo PR #2 (`upgrade/sync-e-split`, cache v183) e sobrescreveu o GitHub Pages. Por ordem do dono ("a única versão que deve existir é a StoK"), o `main` recebeu a árvore inteira do StoK (v184), o branch `upgrade/sync-e-split` foi apagado e o Pages voltou ao StoK. Nunca mesclar a versão Lojas G de novo.
