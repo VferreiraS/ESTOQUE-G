@@ -1,6 +1,6 @@
 /* Estoque 99 · service worker: abre sem internet e permite instalar como app. */
 const CACHE_PREFIX = 'estoque99-';
-const CACHE = 'estoque99-v3';
+const CACHE = 'estoque99-v183';
 const CORE = [
   './',
   './index.html',

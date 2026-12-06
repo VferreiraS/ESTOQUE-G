@@ -32,7 +32,7 @@ publicado, nenhum projeto Firebase criado**. Base: `main` @ `0bd64c0`.
   `auth.js`, `nfs.js`, `consultas.js`, `sound.js`, `ai.js`, `learn.js`,
   `sync.js`, `effects.js`, `device.js` — todos clássicos com `defer`, na
   mesma ordem de execução do original.
-- `sw.js`: cache `estoque99-v2` → `estoque99-v3`, com todos os arquivos novos
+- `sw.js`: cache `estoque99-v2` → `estoque99-v183` (versão 183), com todos os arquivos novos
   no `CORE`. `.github/workflows/pages.yml`: passa a copiar `css/` e `js/`.
 - `manifest.webmanifest`, `start_url`, `scope` e metas da Apple: intocados.
 

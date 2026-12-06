@@ -88,6 +88,6 @@ a sincronização com o Firebase (plano gratuito, sem cartão). O que sobe para 
 | `js/sync.js` | Sincronização com Firebase Firestore (desligada até colar a config) |
 | `firestore.rules` | Regras de segurança do Firestore (publicar com o Firebase CLI) |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar como app |
-| `sw.js` | Permite abrir sem internet (cache `estoque99-v3`) |
+| `sw.js` | Permite abrir sem internet (cache `estoque99-v183`) |
 | `icons/` | Ícones do app (iPhone, Android, computador) |
 | `iniciar-site.bat` / `iniciar-site.sh` | Abrem o site em localhost:8000 para usar a IA no computador |
