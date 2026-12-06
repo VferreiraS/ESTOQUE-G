@@ -1,0 +1,31 @@
+/* v178 · Efeitos no padrão de app premium (pedido do dono): só transform/opacity/filter curto, easing suave, nada começa invisível.
+   - entrada de tela/cartões mais curta e sem quique (ds-rise redefinido: 300 ms, começa a 20% de opacidade);
+   - toque: botões e cartões encolhem a 0,97 e ganham brilho leve;
+   - destaques (botão principal, item ativo do menu) com brilho vermelho sutil;
+   - PC (mouse): cartões sobem 2 px com borda vermelha suave; botões sobem 1 px (o anel e a luz que segue o cursor ficam no v161-mouse).
+   "Menos movimento": tudo parado. */
+@keyframes ds-rise{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+#view>*,.stats>.stat{animation-duration:.3s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}
+#view>*:nth-child(2){animation-delay:.04s}#view>*:nth-child(3){animation-delay:.08s}#view>*:nth-child(4){animation-delay:.12s}#view>*:nth-child(n+5){animation-delay:.16s}
+
+html body.dark :is(#view,dialog,header,aside,#mobile-bottom,#auth-screen) :is(button,.btn,a.btn,[role=button]):not(:disabled){
+  transition:scale .18s cubic-bezier(.22,1,.36,1),translate .22s cubic-bezier(.22,1,.36,1),filter .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .25s ease,color .2s ease,opacity .2s ease}
+html body.dark :is(#view,dialog,header,aside,#mobile-bottom,#auth-screen) :is(button,.btn,a.btn,[role=button]):not(:disabled):active{scale:.97;filter:brightness(1.12)}
+html body.dark #view :is(.card,.plan-card,.stat,.corridor-card,.pn-card,.aux-card){transition:scale .2s cubic-bezier(.22,1,.36,1),translate .25s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,border-color .25s ease}
+html body.dark #view :is(.card,.plan-card,.stat.e99-go,.corridor-card,.pn-card,.aux-card):active{scale:.985}
+
+/* brilho vermelho sutil nos destaques */
+html body.dark :is(#view,dialog,#auth-screen) button.primary:not(:disabled){box-shadow:0 8px 24px -12px rgba(245,0,1,.65),inset 0 1px 0 rgba(255,255,255,.12)}
+html body.dark aside .nav button.active{box-shadow:inset 0 0 0 1px rgba(245,0,1,.35),0 0 18px -6px rgba(245,0,1,.55)}
+
+/* PC: hover com elevação e borda vermelha suave */
+@media (hover:hover) and (pointer:fine) and (min-width:901px){
+  html body.dark #view :is(.card,.plan-card,.stat,.corridor-card,.pn-card,.aux-card):hover{translate:0 -2px;border-color:rgba(245,0,1,.38)!important;box-shadow:0 14px 34px -18px rgba(0,0,0,.9),0 0 0 1px rgba(245,0,1,.18),0 10px 30px -20px rgba(245,0,1,.55)}
+  html body.dark :is(#view,dialog,header,aside) :is(button,.btn,a.btn):not(:disabled):hover{translate:0 -1px;filter:brightness(1.08)}
+  html body.dark :is(#view,dialog) button.primary:not(:disabled):hover{box-shadow:0 12px 30px -12px rgba(245,0,1,.8),inset 0 1px 0 rgba(255,255,255,.14)}
+  html body.dark #view :is(tbody tr,.nf-row,.list-row,li.item):hover{background-color:rgba(245,0,1,.05)}
+}
+@media (prefers-reduced-motion:reduce){
+  html body.dark :is(#view,dialog,header,aside,#mobile-bottom,#auth-screen) :is(button,.btn,a.btn,[role=button]),html body.dark #view :is(.card,.plan-card,.stat,.corridor-card,.pn-card,.aux-card){transition:none!important}
+  html body.dark :is(#view,dialog,header,aside,#mobile-bottom,#auth-screen) :is(button,.btn,a.btn,[role=button]):active,html body.dark #view :is(.card,.plan-card,.stat,.corridor-card,.pn-card,.aux-card):is(:active,:hover){scale:none;translate:none}
+}

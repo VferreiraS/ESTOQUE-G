@@ -1,0 +1,26 @@
+
+/* v130 · (A) mensagem clara de bloqueio no chat/sync; (B) painel "Rede da loja / Antivírus"; (C) "Efeitos de energia" opcional (originais, começam desligados). Só tema escuro. */
+#net-panel .net-steps{margin:8px 0 0;padding-left:20px}
+#net-panel .net-steps li{margin:6px 0}
+#net-panel .net-hosts{margin:8px 0 0;padding:10px 12px;border:1px solid var(--ds-line,#333);border-radius:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#net-panel #net-test{margin-top:10px}
+#net-panel #net-result{margin-top:10px}
+#net-panel #net-result ul{list-style:none;margin:6px 0 0;padding:0}
+#net-panel #net-result li{display:flex;gap:8px;align-items:center;padding:4px 0}
+#net-panel #net-result .ok{color:#67e0a3}
+#net-panel #net-result .bad{color:#ff8a7a}
+#net-panel #net-result .msg{margin-top:8px}
+/* (C) v178 "Brilho premium" — só com body.e99-anime (ligado pelo usuário e sem "menos movimento"). Só opacity/transform. */
+#e99-aura{position:absolute;inset:-10% -5%;z-index:0;pointer-events:none;display:none;background:radial-gradient(60% 55% at 50% 42%,rgba(245,0,1,.22),rgba(245,0,1,.07) 45%,rgba(245,0,1,0) 70%);opacity:.75;animation:e99breathe 4.8s cubic-bezier(.45,0,.55,1) infinite alternate;will-change:opacity,transform}
+body.e99-anime .hero-home>#e99-aura{display:block}
+@keyframes e99breathe{from{opacity:.55;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
+.hero-home>div,.hero-home>.toolbar{position:relative;z-index:1}
+#e99-charge,.e99-speed,.e99-powerup{position:fixed;inset:0;z-index:99998;pointer-events:none}
+#e99-charge{display:block;background:radial-gradient(70% 45% at 50% 100%,rgba(245,0,1,.20),rgba(245,0,1,0) 70%);opacity:0;animation:e99charge .9s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes e99charge{0%{opacity:0;transform:translateY(12%)}35%{opacity:1}100%{opacity:0;transform:translateY(-8%)}}
+.e99-speed{inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,rgba(245,0,1,0),#ff3b3b 50%,rgba(245,0,1,0));box-shadow:0 0 14px rgba(245,0,1,.6);transform-origin:left center;animation:e99speed .5s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes e99speed{0%{opacity:1;transform:scaleX(0)}70%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+.e99-powerup{display:flex;align-items:center;justify-content:center}
+.e99-powerup i{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,59,59,.9);box-shadow:0 0 24px rgba(245,0,1,.45);animation:e99pow .7s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes e99pow{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(5)}}
+@media (prefers-reduced-motion:reduce){#e99-aura,#e99-charge,.e99-speed,.e99-powerup{display:none!important;animation:none!important}}

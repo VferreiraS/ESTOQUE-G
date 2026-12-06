@@ -1,0 +1,20 @@
+/* v161 · animação do mouse (só PC; o JS só liga com mouse e tela > 900 px). Só transform/opacity, sem blur nem canvas. */
+#mfx-glow{position:fixed;left:0;top:0;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;pointer-events:none;z-index:2147483000;opacity:0;
+  background:radial-gradient(circle at center,rgba(var(--neon-rgb,231,184,239),.13) 0%,rgba(var(--neon-rgb,231,184,239),.055) 32%,rgba(var(--neon-rgb,231,184,239),0) 62%);
+  transition:opacity .28s ease;will-change:transform,opacity;contain:strict}
+#mfx-glow.on{opacity:1}
+/* v178: luz mais discreta e vermelha; anel fino com inércia que cresce sobre clicáveis; spotlight dentro do cartão */
+#mfx-glow{width:520px;height:520px;margin:-260px 0 0 -260px;background:radial-gradient(circle at center,rgba(var(--neon-rgb,245,0,1),.085) 0%,rgba(var(--neon-rgb,245,0,1),.035) 30%,rgba(var(--neon-rgb,245,0,1),0) 60%)}
+#mfx-ring{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2147483002;opacity:0;transition:opacity .25s ease;will-change:transform}
+#mfx-ring.on{opacity:1}
+#mfx-ring i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,59,59,.75);box-shadow:0 0 12px rgba(245,0,1,.35);
+  transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease,background-color .25s ease;transform:scale(.7);background:rgba(245,0,1,0)}
+#mfx-ring.big i{transform:scale(1.55);background:rgba(245,0,1,.08);border-color:rgba(255,59,59,.55)}
+#mfx-spot{position:fixed;pointer-events:none;overflow:hidden;z-index:2147482999;opacity:0;transition:opacity .22s ease;contain:strict}
+#mfx-spot.on{opacity:1}
+#mfx-spot i{position:absolute;left:-180px;top:-180px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle at center,rgba(255,59,59,.14) 0%,rgba(245,0,1,.05) 38%,rgba(245,0,1,0) 68%);will-change:transform}
+.mfx-rip-box{position:fixed;pointer-events:none;overflow:hidden;z-index:2147483001;contain:strict}
+.mfx-rip{position:absolute;border-radius:50%;background:rgba(var(--neon-rgb,245,0,1),.2);pointer-events:none;transform:scale(0);opacity:0}
+@media (prefers-reduced-motion:reduce){#mfx-glow,#mfx-ring,#mfx-spot,.mfx-rip-box{display:none!important}}
+@media (max-width:900px),(hover:none),(pointer:coarse){#mfx-glow,#mfx-ring,#mfx-spot,.mfx-rip-box{display:none!important}}
+@media print{#mfx-glow,#mfx-ring,#mfx-spot,.mfx-rip-box{display:none!important}}

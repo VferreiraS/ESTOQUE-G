@@ -1,38 +1,464 @@
 rules_version = '2';
 
-/* Estoque 99 — regras do Firestore (sincronização, Fase 1).
- *
- * O que fica guardado aqui é SÓ o blob criptografado da conta (campo
- * `record`), mais metadados (revision, updatedAt, deviceId, deviceName).
- * Sem a senha da conta ninguém lê o conteúdo — nem quem tem acesso ao
- * projeto Firebase. Estas regras só controlam QUEM pode ler/escrever:
- *
- * - Somente usuários autenticados (login anônimo do Firebase Auth).
- * - Somente o documento de sincronização da própria conta
- *   (stores/{accountId}/sync/current). Todo o resto é negado.
- * - O documento precisa ter revision (número inteiro) e record (texto)
- *   com menos de 950 KB — o limite de 1 MiB por documento do Firestore.
- *
- * A revisão crescente (nunca sobrescrever uma revisão maior com uma
- * menor) é garantida pelo cliente (js/sync.js); as regras não conseguem
- * comparar com a revisão anterior sem uma leitura extra, por isso a
- * detecção de conflito vive no cliente. Publicar com:
- *   firebase deploy --only firestore:rules
- */
+// ===============================================================
+// Modelo de dados (Stok · Estoque 99)
+// ===============================================================
+//
+// Coleção: usuarios            Documento: {uid} (uid do Firebase Auth)
+//   Dados particulares da pessoa (tem e-mail = dado pessoal): só o dono lê/grava.
+//   - email: string (obrigatório, = e-mail do login)
+//   - login: string (1..80)       - nome: string (0..40)
+//   - role: 'gestor'|'auxiliar'|'estoque'  (informativo; 'gestor' só se verificados/{uid}.tipo=='s' (v101))
+//   - loja: string (0..64)        - criado, visto: int
+//   - verificado: bool (= e-mail confirmado no token)
+//
+// Coleção: lojas/{loja}/perfis  Documento: {uid}
+//   Perfil público dentro da equipe. {loja} = id secreto de 32 hex, só a equipe sabe.
+//   - login: string (1..80)   - role   - at: int
+//   - p: map { v, user, name, cargo, bio, photo, cover, names[], at }
+//
+// Coleção: lojas/{loja}/membros Documento: {uid}
+//   Status da conta na loja (sem e-mail).
+//   - login, nome, role, inviteId: string   - criado, visto: int
+//   - verificado: bool (= e-mail confirmado no token)
+//
+// Coleções do chat (dentro de lojas/{loja}, só a equipe sabe o caminho):
+//   digitando/{uid}: nome (0..40), at (int)          — "fulano está digitando"
+//   lidos/{uid}:     nome (0..40), at (string <=40)  — até onde a pessoa leu
+//   reacoes/{msg_uid}: msg (id), uid (= dono), emoji (só 👍 ❤️ 😂 😮 😢 🙏), nome (0..40), at (int)
+//   erros/{id}:      msg (1..300), onde (0..200), pagina (0..40), ver (0..10), por (0..40), n (int), at (int) — erros vistos nos aparelhos
+//   fixada/atual:    msg (id), t (0..140), from (0..60), por (0..40), at (int)
+//
+// Coleção: cofre            Documento: {uid}
+//   Chave para recuperar a conta pelo e-mail (só o dono lê e grava).
+//   - login (1..80), salt (16..40), bits (40..60), at (int)
+//
+// Coleção: backups              Documento: {uid}   (v133)
+//   Backup da conta, JÁ cifrado no aparelho com a senha (AES-GCM/PBKDF2). Só o dono lê e grava.
+//   - v: 1   - login (1..80)   - rev: int ≥1   - n: 1..12 pedaços   - len: int   - h: SHA-256 (64 hex)   - at: int   - slim: bool
+//   Subcoleção partes/{0..11}: d (1..800000 caracteres), at (int)
+//
+// Coleção: correio              Documento: id automático
+//   Fila de e-mails que o robô (tarefa agendada) envia. Só o robô lê e apaga.
+//   - de: uid de quem criou    - para: uid do destinatário (o robô busca o e-mail)
+//   - assunto (1..150), texto (1..4000): string   — id = loja_para_AAAAMMDD; de e para são membros da loja
+//   - tipo: 'resumo'|'aviso'   - loja: 32 hex     - criado: int
+//
+// Coleção: verificados        Documento: {uid}
+//   Selo verificado. Só o administrador grava; qualquer um lê (aparelhos sem nuvem também).
+//   - tipo: 's'|'raio'   - stkId: string (opcional, ID STK-… da conta)
+//   - login: string (opcional; logins separados por vírgula — campo antigo, sem uso)
+//
+// Nenhum papel (role) gravado pelo cliente dá permissão nas regras.
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /stores/{accountId}/sync/current {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null
-        && request.resource.data.revision is int
-        && request.resource.data.revision >= 0
-        && request.resource.data.record is string
-        && request.resource.data.record.size() < 950000
-        && request.resource.data.updatedAt is string
-        && request.resource.data.deviceId is string;
+
+    // ---------- Funções de apoio ----------
+    function isAuthenticated() {
+      return request.auth != null;
     }
-    match /{document=**} {
-      allow read, write: if false;
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function isRobot() {
+      return isAuthenticated() && request.auth.uid == 'YVRBgV80TiNIBRXuoB5uP9qZNeY2';
+    }
+    function emailVerified() {
+      // v139: login anônimo não tem email_verified no token
+      return request.auth.token.get('email_verified', false) == true;
+    }
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    function isStr(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+    function isValidEmail(email) {
+      return email is string && email.size() <= 120 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+    function isValidRole(r) {
+      return r in ['gestor', 'auxiliar', 'estoque'];
+    }
+    function isValidTime(t) {
+      return t is int && t >= 0 && t <= 99999999999999;
+    }
+    function isLojaId(id) {
+      return id is string && id.matches('^[0-9a-f]{32}$');
+    }
+    // lista de nomes: até 6 textos de até 40 letras
+    function isValidNames(l) {
+      return l is list && l.size() <= 6 &&
+        (l.size() < 1 || isStr(l[0], 0, 40)) &&
+        (l.size() < 2 || isStr(l[1], 0, 40)) &&
+        (l.size() < 3 || isStr(l[2], 0, 40)) &&
+        (l.size() < 4 || isStr(l[3], 0, 40)) &&
+        (l.size() < 5 || isStr(l[4], 0, 40)) &&
+        (l.size() < 6 || isStr(l[5], 0, 40));
+    }
+
+    // v89: ninguém se promove a gestor pela nuvem. v101: 'gestor' só vale se o administrador marcou o uid
+    // em verificados com tipo 's' (o "já era gestor" saiu: contas antigas tinham ganhado 'gestor' sem ser o dono).
+    function gestorOk(uid) {
+      return request.resource.data.role != 'gestor' ||
+        (exists(/databases/$(database)/documents/verificados/$(uid)) &&
+          get(/databases/$(database)/documents/verificados/$(uid)).data.tipo == 's');
+    }
+
+    // ---------- Validadores (usados no create E no update) ----------
+    function isValidUsuario(d) {
+      return hasOnlyAllowedFields(['email', 'login', 'nome', 'role', 'loja', 'criado', 'visto', 'verificado']) &&
+        hasRequiredFields(['email', 'login', 'role', 'criado', 'visto', 'verificado']) &&
+        isValidEmail(d.email) && d.email == request.auth.token.email &&
+        isStr(d.login, 1, 80) &&
+        (!('nome' in d) || isStr(d.nome, 0, 40)) &&
+        isValidRole(d.role) &&
+        (!('loja' in d) || isStr(d.loja, 0, 64)) &&
+        isValidTime(d.criado) && isValidTime(d.visto) &&
+        d.verificado == emailVerified();
+    }
+
+    function isValidPerfilMap(p) {
+      return p is map &&
+        p.keys().hasOnly(['v', 'user', 'name', 'cargo', 'bio', 'photo', 'cover', 'names', 'at']) &&
+        p.keys().hasAll(['user', 'name']) &&
+        isStr(p.user, 3, 20) && isStr(p.name, 1, 40) &&
+        (!('v' in p) || p.v is int) &&
+        (!('cargo' in p) || isStr(p.cargo, 0, 40)) &&
+        (!('bio' in p) || isStr(p.bio, 0, 160)) &&
+        (!('photo' in p) || isStr(p.photo, 0, 250000)) &&
+        (!('cover' in p) || isStr(p.cover, 0, 450000)) &&
+        (!('names' in p) || isValidNames(p.names)) &&
+        (!('at' in p) || isValidTime(p.at));
+    }
+    function isValidPerfil(d) {
+      return hasOnlyAllowedFields(['login', 'role', 'at', 'p']) &&
+        hasRequiredFields(['login', 'role', 'at', 'p']) &&
+        isStr(d.login, 1, 80) && isValidRole(d.role) && isValidTime(d.at) &&
+        d.at <= request.time.toMillis() + 86400000 &&
+        isValidPerfilMap(d.p);
+    }
+
+    function isValidMembro(d) {
+      return hasOnlyAllowedFields(['login', 'nome', 'role', 'inviteId', 'criado', 'visto', 'verificado']) &&
+        hasRequiredFields(['login', 'role', 'criado', 'visto', 'verificado']) &&
+        isStr(d.login, 1, 80) &&
+        (!('nome' in d) || isStr(d.nome, 0, 40)) &&
+        isValidRole(d.role) &&
+        (!('inviteId' in d) || isStr(d.inviteId, 0, 40)) &&
+        isValidTime(d.criado) && isValidTime(d.visto) &&
+        d.verificado == emailVerified();
+    }
+
+    function isMsgId(v) {
+      return v is string && v.matches('^[a-zA-Z0-9_-]{1,60}$');
+    }
+    function isValidDigitando(d) {
+      return hasOnlyAllowedFields(['nome', 'at']) && hasRequiredFields(['nome', 'at']) &&
+        isStr(d.nome, 0, 40) && isValidTime(d.at);
+    }
+    function isValidLido(d) {
+      return hasOnlyAllowedFields(['nome', 'at']) && hasRequiredFields(['nome', 'at']) &&
+        isStr(d.nome, 0, 40) && isStr(d.at, 0, 40);
+    }
+    function isValidReacao(d, id) {
+      return hasOnlyAllowedFields(['msg', 'uid', 'emoji', 'nome', 'at']) &&
+        hasRequiredFields(['msg', 'uid', 'emoji', 'nome', 'at']) &&
+        isMsgId(d.msg) && d.uid == request.auth.uid && id == d.msg + '_' + d.uid &&
+        d.emoji in ['👍', '❤️', '😂', '😮', '😢', '🙏'] && isStr(d.nome, 0, 40) && isValidTime(d.at);
+    }
+    function isValidFixada(d) {
+      return hasOnlyAllowedFields(['msg', 't', 'from', 'por', 'at']) &&
+        hasRequiredFields(['msg', 't', 'from', 'por', 'at']) &&
+        isMsgId(d.msg) && isStr(d.t, 0, 140) && isStr(d.from, 0, 60) && isStr(d.por, 0, 40) && isValidTime(d.at);
+    }
+
+    function isValidErro(d) {
+      return hasOnlyAllowedFields(['msg', 'onde', 'pagina', 'ver', 'por', 'n', 'at']) &&
+        hasRequiredFields(['msg', 'onde', 'pagina', 'ver', 'por', 'n', 'at']) &&
+        isStr(d.msg, 1, 300) && isStr(d.onde, 0, 200) && isStr(d.pagina, 0, 40) && isStr(d.ver, 0, 10) &&
+        isStr(d.por, 0, 40) && d.n is int && d.n >= 1 && d.n <= 1000000 && isValidTime(d.at) &&
+        // v89: data não pode ir para o futuro (furava a fila do robô) nem ser muito antiga
+        d.at <= request.time.toMillis() + 60000 && d.at >= request.time.toMillis() - 86400000;
+    }
+
+    function isValidCofre(d) {
+      return hasOnlyAllowedFields(['login', 'salt', 'bits', 'at']) && hasRequiredFields(['login', 'salt', 'bits', 'at']) &&
+        isStr(d.login, 1, 80) && isStr(d.salt, 16, 40) && isStr(d.bits, 40, 60) && isValidTime(d.at);
+    }
+
+    // v133: backup cifrado da conta (cabeçalho + pedaços)
+    function isValidBackup(d) {
+      return hasOnlyAllowedFields(['v', 'login', 'rev', 'n', 'len', 'h', 'at', 'slim']) &&
+        hasRequiredFields(['v', 'login', 'rev', 'n', 'len', 'h', 'at', 'slim']) &&
+        d.v == 1 && isStr(d.login, 1, 80) && d.rev is int && d.rev >= 1 && d.rev <= 100000000 &&
+        d.n is int && d.n >= 1 && d.n <= 12 && d.len is int && d.len >= 1 && d.len <= 9600000 &&
+        d.h is string && d.h.matches('^[0-9a-f]{64}$') && isValidTime(d.at) &&
+        d.at <= request.time.toMillis() + 60000 && d.slim is bool;
+    }
+    function isValidBackupParte(d) {
+      return hasOnlyAllowedFields(['d', 'at']) && hasRequiredFields(['d', 'at']) &&
+        isStr(d.d, 1, 800000) && isValidTime(d.at) && d.at <= request.time.toMillis() + 60000;
+    }
+
+    function isValidEquipe(d) {
+      return hasOnlyAllowedFields(['code', 'name', 'team', 'owner', 'sync', 'at']) && hasRequiredFields(['code', 'name', 'team', 'owner', 'sync', 'at']) &&
+        isStr(d.code, 8, 20) && isStr(d.name, 0, 40) && isStr(d.team, 0, 80) && d.owner is bool && d.sync is bool && isValidTime(d.at);
+    }
+
+    function isValidCorreio(d) {
+      return hasOnlyAllowedFields(['de', 'para', 'assunto', 'texto', 'tipo', 'loja', 'criado']) &&
+        hasRequiredFields(['de', 'para', 'assunto', 'texto', 'tipo', 'loja', 'criado']) &&
+        d.de == request.auth.uid &&
+        d.para is string && d.para.matches('^[A-Za-z0-9]{10,128}$') &&
+        isStr(d.assunto, 1, 150) && isStr(d.texto, 1, 4000) &&
+        d.tipo in ['resumo', 'aviso'] &&
+        isLojaId(d.loja) && isValidTime(d.criado) &&
+        d.criado <= request.time.toMillis() + 60000 &&
+        // v89: quem envia e quem recebe são membros da mesma loja
+        exists(/databases/$(database)/documents/lojas/$(d.loja)/membros/$(request.auth.uid)) &&
+        exists(/databases/$(database)/documents/lojas/$(d.loja)/membros/$(d.para));
+    }
+
+    // v135: dono da loja, membro e dados compartilhados.
+    function isLojaDono(loja) {
+      return isAuthenticated() && exists(/databases/$(database)/documents/lojas/$(loja)) &&
+        get(/databases/$(database)/documents/lojas/$(loja)).data.owner == request.auth.uid;
+    }
+    function isMembro(loja) {
+      return isAuthenticated() && exists(/databases/$(database)/documents/lojas/$(loja)/membros/$(request.auth.uid));
+    }
+    function isValidMembroDono(d) {
+      return hasOnlyAllowedFields(['login', 'nome', 'role', 'criado']) &&
+        hasRequiredFields(['login', 'role', 'criado']) &&
+        isStr(d.login, 1, 80) && (!('nome' in d) || isStr(d.nome, 0, 40)) &&
+        isValidRole(d.role) && isValidTime(d.criado);
+    }
+    // v136: dados da loja na nuvem (lojas/{loja}/dados/{c}_{id}), acesso por prova, papéis e entradas.
+    function isVerif() {
+      return isAuthenticated() && exists(/databases/$(database)/documents/verificados/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/verificados/$(request.auth.uid)).data.tipo == 's';
+    }
+    function temAcesso(loja) {
+      return isAuthenticated() && exists(/databases/$(database)/documents/lojas/$(loja)/acesso/$(request.auth.uid));
+    }
+    function nivelAux(loja) {
+      return !isVerif() && (!exists(/databases/$(database)/documents/lojas/$(loja)/papeis/$(request.auth.uid)) ||
+        get(/databases/$(database)/documents/lojas/$(loja)/papeis/$(request.auth.uid)).data.role == 'auxiliar');
+    }
+    function isSocial(c) {
+      return c in ['posts', 'comments', 'stories', 'perfis'];
+    }
+    // v138: conversas privadas/grupos (conteúdo cifrado de ponta a ponta). Só o autor grava o seu.
+    // v148: 'eq' = Chat da equipe pela nuvem (conteúdo cifrado no aparelho com a chave do código da equipe).
+    //   eq_m~{id}: mensagem ou marcador de apagar; eq_a~{id}~{n}: pedaço de anexo; eq_g~{uid}: chave pública do gestor (só ele);
+    //   eq_u~{convite}: link de acesso usado/cancelado — criado uma única vez (quem chega depois não é o autor e não altera).
+    function isChat(c) {
+      return c in ['cv', 'msgs', 'pres', 'rcpt', 'eq'];
+    }
+    function chatDocOk(d, doc) {
+      return (d.c != 'pres' || doc == 'pres_' + request.auth.uid) &&
+        (d.c != 'rcpt' || doc.matches('^rcpt_[A-Za-z0-9]{1,40}~' + request.auth.uid + '$')) &&
+        (d.c != 'msgs' || doc.matches('^msgs_[A-Za-z0-9]{1,40}~[A-Za-z0-9]{1,40}(~r~' + request.auth.uid + ')?$')) &&
+        (d.c != 'cv' || doc.matches('^cv_g[A-Za-z0-9]{1,40}$')) &&
+        (d.c != 'eq' || doc.matches('^eq_m~[A-Za-z0-9_-]{1,60}$') || doc.matches('^eq_a~[A-Za-z0-9_-]{1,60}~[0-9]$') ||
+          doc == 'eq_g~' + request.auth.uid || doc.matches('^eq_u~[A-Za-z0-9_-]{1,60}$')) &&
+        (d.d.size() <= 600000 || (d.c == 'eq' && d.d.size() <= 800000));
+    }
+    function isValidDado(d, doc) {
+      return d.keys().hasOnly(['c', 'at', 'st', 'by', 'cuid', 'del', 'v', 'd', 'slim']) &&
+        d.keys().hasAll(['c', 'at', 'st', 'by', 'cuid', 'del', 'v', 'd']) &&
+        d.c in ['team', 'corridors', 'nfs', 'plans', 'confs', 'dresp', 'posts', 'comments', 'stories', 'perfis', 'cv', 'msgs', 'pres', 'rcpt', 'eq'] &&
+        doc.matches('^(team|corridors|nfs|plans|confs|dresp|posts|comments|stories|perfis|cv|msgs|pres|rcpt|eq)_[A-Za-z0-9_~-]{1,140}$') && doc.split('_')[0] == d.c &&
+        d.at is int && d.at <= request.time.toMillis() + 60000 &&
+        d.st == request.time && d.by == request.auth.uid && d.cuid is string &&
+        d.del is bool && d.v == 1 && d.d is string && d.d.size() <= 900000 && (!d.del || d.d == '') &&
+        (!('slim' in d) || d.slim is bool);
+    }
+
+    // ---------- Regras ----------
+
+    // Dados particulares: só o dono; o robô só lê (para achar o e-mail de quem confirmou).
+    match /usuarios/{uid} {
+      allow get: if isOwner(uid) || isRobot();
+      allow create, update: if isOwner(uid) && isValidUsuario(request.resource.data) &&
+        (request.method == 'create' || request.resource.data.criado == resource.data.criado) &&
+        gestorOk(uid);
+      allow delete: if isOwner(uid);
+    }
+
+    // Cofre de recuperação pelo e-mail: só o dono.
+    match /cofre/{uid} {
+      allow get: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidCofre(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // v133: backup cifrado da conta: só o dono (uid). Pedaços 0..11.
+    match /backups/{uid} {
+      allow get: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidBackup(request.resource.data);
+      allow delete: if isOwner(uid);
+      match /partes/{parte} {
+        allow get: if isOwner(uid);
+        allow create, update: if isOwner(uid) && parte.matches('^([0-9]|1[01])$') && isValidBackupParte(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Contas verificadas (selo): só o administrador grava (console ou CLI); qualquer aparelho lê,
+    // mesmo sem login na nuvem (só tem uid → tipo/login; nada sensível).
+    //   verificados/{uid}: tipo 's'|'raio', stkId (opcional), login (opcional, logins separados por vírgula)
+    match /verificados/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Equipe da conta (para voltar ao chat ao recuperar pelo e-mail): só o dono.
+    // Chats encerrados pelo administrador: o app só lê.
+    match /encerradas/{loja} {
+      allow get: if isAuthenticated();
+      allow write: if false;
+    }
+
+    match /equipes/{uid} {
+      allow get: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidEquipe(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    match /lojas/{loja} {
+      // O documento da loja em si não é usado: ninguém lê nem lista lojas.
+
+      match /perfis/{uid} {
+        allow read: if isAuthenticated() && isLojaId(loja);
+        allow create, update: if isOwner(uid) && isLojaId(loja) && isValidPerfil(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      match /membros/{uid} {
+        allow read: if isAuthenticated() && isLojaId(loja);
+        allow create, update: if isOwner(uid) && isLojaId(loja) && isValidMembro(request.resource.data) &&
+          (request.method == 'create' || request.resource.data.criado == resource.data.criado) &&
+          gestorOk(uid);
+        allow delete: if isOwner(uid);
+        // v135: o dono da loja (lojas/{loja}.owner) cria e apaga membros; 'gestor' só com verificados 's'.
+        allow create: if isLojaDono(loja) && isLojaId(loja) && isValidMembroDono(request.resource.data) && gestorOk(uid);
+        allow delete: if isLojaDono(loja);
+      }
+
+      // v136: acesso à loja por prova (HKDF do código da equipe). _raiz: 1× por gestor verificado, ninguém lê.
+      match /acesso/{uid} {
+        allow get: if isOwner(uid);
+        allow create: if isLojaId(loja) && uid == '_raiz' && isVerif() &&
+          request.resource.data.keys().hasOnly(['prova']) && isStr(request.resource.data.prova, 16, 200);
+        allow create: if isLojaId(loja) && uid != '_raiz' && isOwner(uid) &&
+          request.resource.data.keys().hasOnly(['prova']) &&
+          exists(/databases/$(database)/documents/lojas/$(loja)/acesso/_raiz) &&
+          request.resource.data.prova == get(/databases/$(database)/documents/lojas/$(loja)/acesso/_raiz).data.prova;
+      }
+
+      // v136: papel na nuvem. Sem documento = nível auxiliar. Só gestor verificado (com acesso) grava.
+      match /papeis/{uid} {
+        allow read: if temAcesso(loja);
+        allow create, update: if isLojaId(loja) && isVerif() && temAcesso(loja) &&
+          request.resource.data.keys().hasOnly(['role', 'at']) && request.resource.data.role in ['auxiliar', 'estoque', 'gestor'] &&
+          (!('at' in request.resource.data) || request.resource.data.at is int) && gestorOk(uid);
+        allow delete: if isVerif() && temAcesso(loja);
+      }
+
+      // v136: dados da loja (blob cifrado). Nunca apagar (exclusão = del:true). Auxiliar: só nfs/plans/confs, sem del, só o que criou.
+      match /dados/{doc} {
+        allow read: if temAcesso(loja);
+        // v137: posts/comments/stories/perfis: qualquer membro com acesso cria; só o autor altera;
+        // gestor/estoque (papel) só marca del:true em posts/comments/stories alheios; perfis_{uid} só o próprio.
+        allow create: if isLojaId(loja) && temAcesso(loja) && isValidDado(request.resource.data, doc) &&
+          request.resource.data.cuid == request.auth.uid && (
+            (isChat(request.resource.data.c) && request.resource.data.del == false && chatDocOk(request.resource.data, doc)) ||
+            (isSocial(request.resource.data.c) && request.resource.data.del == false &&
+              (request.resource.data.c != 'perfis' || doc == 'perfis_' + request.auth.uid)) ||
+            (!isSocial(request.resource.data.c) && !isChat(request.resource.data.c) &&
+              (!nivelAux(loja) || (request.resource.data.c in ['nfs', 'plans', 'confs'] && request.resource.data.del == false))));
+        allow update: if isLojaId(loja) && temAcesso(loja) && isValidDado(request.resource.data, doc) &&
+          request.resource.data.cuid == resource.data.cuid && request.resource.data.at >= resource.data.at && (
+            (isChat(request.resource.data.c) && resource.data.cuid == request.auth.uid && chatDocOk(request.resource.data, doc)) ||
+            // v181: mensagem temporária vencida (48 h após lida) — qualquer membro com acesso troca o conteúdo por 'X48' (sem apagar o documento);
+            // só mensagens (msgs/eq) enviadas há mais de 48 h; o autor continua sendo o cuid.
+            (request.resource.data.c in ['msgs', 'eq'] && resource.data.c == request.resource.data.c &&
+              resource.data.cuid != request.auth.uid && request.resource.data.del == false && request.resource.data.d == 'X48' &&
+              resource.data.at < request.time.toMillis() - 172800000 && chatDocOk(request.resource.data, doc)) ||
+            (isSocial(request.resource.data.c) && (
+              (resource.data.cuid == request.auth.uid &&
+                (request.resource.data.c != 'perfis' || doc == 'perfis_' + request.auth.uid)) ||
+              (request.resource.data.c != 'perfis' && !nivelAux(loja) && request.resource.data.del == true))) ||
+            (!isSocial(request.resource.data.c) && !isChat(request.resource.data.c) &&
+              (!nivelAux(loja) || (request.resource.data.c in ['nfs', 'plans', 'confs'] && request.resource.data.del == false &&
+                resource.data.cuid == request.auth.uid))));
+        allow delete: if false;
+      }
+    }
+
+    // v136: entrada de conta solta pelo e-mail: lê só o dono do e-mail verificado; grava gestor verificado com acesso à loja.
+    match /entradas/{email} {
+      allow get: if isAuthenticated() && request.auth.token.email_verified == true &&
+        request.auth.token.email.lower() == email;
+      allow create, update: if isVerif() && isValidEmail(email) &&
+        request.resource.data.keys().hasOnly(['code', 'team', 'loja', 'at']) &&
+        request.resource.data.keys().hasAll(['code', 'loja', 'at']) &&
+        isStr(request.resource.data.code, 1, 200) &&
+        (!('team' in request.resource.data) || isStr(request.resource.data.team, 0, 80)) &&
+        isLojaId(request.resource.data.loja) && request.resource.data.at is int &&
+        exists(/databases/$(database)/documents/lojas/$(request.resource.data.loja)/acesso/$(request.auth.uid));
+      allow delete: if isVerif();
+    }
+
+    // Chat: digitando, lidos, reações e mensagem fixada (equipe lê; cada um grava o seu).
+    match /lojas/{loja}/digitando/{uid} {
+      allow read: if isAuthenticated() && isLojaId(loja);
+      allow create, update: if isOwner(uid) && isLojaId(loja) && isValidDigitando(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+    match /lojas/{loja}/lidos/{uid} {
+      allow read: if isAuthenticated() && isLojaId(loja);
+      allow create, update: if isOwner(uid) && isLojaId(loja) && isValidLido(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+    match /lojas/{loja}/reacoes/{id} {
+      allow read: if isAuthenticated() && isLojaId(loja);
+      allow create, update: if isAuthenticated() && isLojaId(loja) && isValidReacao(request.resource.data, id);
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+    match /lojas/{loja}/fixada/{doc} {
+      allow read: if isAuthenticated() && isLojaId(loja);
+      allow create, update: if isAuthenticated() && isLojaId(loja) && doc == 'atual' && isValidFixada(request.resource.data);
+      allow delete: if isAuthenticated() && isLojaId(loja) && doc == 'atual';
+    }
+
+    // Erros vistos nos aparelhos da equipe (para o robô diário achar e corrigir).
+    match /lojas/{loja}/erros/{id} {
+      allow read: if isAuthenticated() && isLojaId(loja);
+      allow create, update: if isAuthenticated() && isLojaId(loja) && id.matches('^[a-z0-9]{8,40}$') && isValidErro(request.resource.data);
+    }
+    match /{path=**}/erros/{id} {
+      allow read: if isRobot();
+    }
+
+    // O robô lista os membros de todas as lojas (para saber quem confirmou o e-mail).
+    match /{path=**}/membros/{uid} {
+      allow read: if isRobot();
+    }
+
+    // Fila de e-mails: quem tem e-mail confirmado cria; só o robô lê e apaga; ninguém altera.
+    match /correio/{id} {
+      allow create: if isAuthenticated() && emailVerified() && isValidCorreio(request.resource.data) &&
+        id.matches('^[0-9a-f]{32}_[A-Za-z0-9]{10,128}_[0-9]{8}$') &&
+        id.split('_')[0] == request.resource.data.loja && id.split('_')[1] == request.resource.data.para;
+      allow read, delete: if isRobot();
     }
   }
 }
