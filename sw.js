@@ -1,6 +1,6 @@
 /* Estoque 99 · service worker: abre sem internet e permite instalar como app. */
 const CACHE_PREFIX = 'estoque99-';
-const CACHE = 'estoque99-v2';
+const CACHE = 'estoque99-v3';
 const CORE = [
   './',
   './index.html',
@@ -9,7 +9,29 @@ const CORE = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/favicon-32.png'
+  './icons/favicon-32.png',
+  './css/base.css',
+  './css/vendor/flatpickr.css',
+  './css/theme.css',
+  './css/mobile.css',
+  './js/vendor/zxing.js',
+  './js/vendor/fuse.js',
+  './js/vendor/flatpickr.js',
+  './js/vendor/flatpickr-pt.js',
+  './js/theme.js',
+  './js/app.js',
+  './js/alerts.js',
+  './js/assistant.js',
+  './js/plans.js',
+  './js/auth.js',
+  './js/nfs.js',
+  './js/consultas.js',
+  './js/sound.js',
+  './js/ai.js',
+  './js/learn.js',
+  './js/sync.js',
+  './js/effects.js',
+  './js/device.js'
 ];
 
 self.addEventListener('install', (event) => {

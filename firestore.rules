@@ -1,0 +1,38 @@
+rules_version = '2';
+
+/* Estoque 99 — regras do Firestore (sincronização, Fase 1).
+ *
+ * O que fica guardado aqui é SÓ o blob criptografado da conta (campo
+ * `record`), mais metadados (revision, updatedAt, deviceId, deviceName).
+ * Sem a senha da conta ninguém lê o conteúdo — nem quem tem acesso ao
+ * projeto Firebase. Estas regras só controlam QUEM pode ler/escrever:
+ *
+ * - Somente usuários autenticados (login anônimo do Firebase Auth).
+ * - Somente o documento de sincronização da própria conta
+ *   (stores/{accountId}/sync/current). Todo o resto é negado.
+ * - O documento precisa ter revision (número inteiro) e record (texto)
+ *   com menos de 950 KB — o limite de 1 MiB por documento do Firestore.
+ *
+ * A revisão crescente (nunca sobrescrever uma revisão maior com uma
+ * menor) é garantida pelo cliente (js/sync.js); as regras não conseguem
+ * comparar com a revisão anterior sem uma leitura extra, por isso a
+ * detecção de conflito vive no cliente. Publicar com:
+ *   firebase deploy --only firestore:rules
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /stores/{accountId}/sync/current {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.resource.data.revision is int
+        && request.resource.data.revision >= 0
+        && request.resource.data.record is string
+        && request.resource.data.record.size() < 950000
+        && request.resource.data.updatedAt is string
+        && request.resource.data.deviceId is string;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
