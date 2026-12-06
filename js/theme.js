@@ -1,0 +1,5 @@
+function applySiteTheme(dark){if(document.documentElement)document.documentElement.style.colorScheme=dark?'dark':'light';if(document.querySelector){var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#131c18':'#f5ecd7';}document.body.classList.toggle('dark',dark);var button=document.getElementById('theme-toggle');if(button){button.textContent=dark?'☀ Modo claro':'☾ Modo escuro';button.setAttribute('aria-pressed',String(dark));button.title=dark?'Ativar tema claro':'Ativar tema escuro'}}
+function toggleSiteTheme(){var dark=!document.body.classList.contains('dark');applySiteTheme(dark);try{localStorage.setItem('lojasg.estoque99.theme',dark?'dark':'light')}catch(e){if(typeof notify==='function')notify('Tema aplicado. O navegador não permitiu guardar a preferência.')}}
+function restoreSiteTheme(){var dark=false;try{dark=localStorage.getItem('lojasg.estoque99.theme')==='dark'}catch(e){}applySiteTheme(dark)}
+restoreSiteTheme();
+document.addEventListener('DOMContentLoaded',restoreSiteTheme);

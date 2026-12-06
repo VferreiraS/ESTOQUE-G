@@ -42,9 +42,37 @@ Não abra o `index.html` com duplo clique para usar o Ollama: o Ollama bloqueia 
 
 Se você usar o endereço publicado no GitHub Pages, o Ollama precisa ser iniciado com `OLLAMA_ORIGINS=https://vferreiras.github.io`.
 
+## Sincronização entre aparelhos (Firebase, opcional)
+
+Por padrão, os cadastros ficam **só no aparelho** (veja "Importante sobre os dados" abaixo).
+Para sincronizar entre celular e computador — e entre as pessoas da equipe — dá para ligar
+a sincronização com o Firebase (plano gratuito, sem cartão). O que sobe para a nuvem é o
+**mesmo arquivo criptografado** de sempre: sem a senha da conta, ninguém lê o conteúdo.
+
+1. **Antes de tudo, faça backup em cada aparelho:** Minha conta → Exportar conta protegida.
+2. Crie um projeto no [console do Firebase](https://console.firebase.google.com), plano Spark
+   (gratuito). Ative o **Firestore** (modo de produção) e o login **anônimo**
+   (Authentication → Sign-in method → Anonymous).
+3. No projeto, copie a configuração web e cole no lugar de `FIREBASE_CONFIG_PLACEHOLDER`
+   em `js/sync.js` (está marcado no começo do arquivo).
+4. Publique as regras de segurança do arquivo `firestore.rules` (na raiz do repositório):
+   `firebase deploy --only firestore:rules` (precisa do Firebase CLI).
+5. Publique o site e entre com a mesma conta em cada aparelho. O status aparece ao lado
+   do aviso de salvamento: "● Sincronizado", "⏳ Sincronização pendente" ou
+   "⚠ Conflito de sincronização".
+
+- Sem internet, o app funciona normal e envia quando a conexão voltar.
+- Se dois aparelhos mudarem a conta ao mesmo tempo, aparece uma tela para escolher qual
+  versão fica — nada é apagado sem você decidir.
+- Se a conta ficar grande demais (geralmente por fotos de planos), a sincronização pausa
+  com aviso. Remova fotos antigas para voltar a sincronizar.
+- Sem a configuração do Firebase, a sincronização fica desligada e o app continua
+  funcionando só no aparelho, como antes.
+
 ## Importante sobre os dados
 
-- Os cadastros ficam **só no aparelho e navegador** onde foram feitos. Celular e computador **não sincronizam sozinhos**.
+- Os cadastros ficam **só no aparelho e navegador** onde foram feitos, a menos que a
+  sincronização (acima) esteja ligada. Celular e computador **não sincronizam sozinhos**.
 - Para levar uma conta para outro aparelho: **Minha conta → Exportar conta protegida** e, no outro aparelho,
   **Importar conta protegida** na tela de login (com a mesma senha).
 - Se você já usava o arquivo HTML antigo, exporte a conta nele e importe no site: o site começa vazio.
@@ -54,8 +82,12 @@ Se você usar o endereço publicado no GitHub Pages, o Ollama precisa ser inicia
 
 | Arquivo | Para que serve |
 | --- | --- |
-| `index.html` | O sistema completo |
+| `index.html` | Estrutura da página (o código foi dividido em `css/` e `js/`) |
+| `css/` | Estilos: `base.css`, `theme.css`, `mobile.css`, `vendor/flatpickr.css` |
+| `js/` | Código: `app.js`, `alerts.js`, `assistant.js`, `plans.js`, `auth.js`, `nfs.js`, `consultas.js`, `sound.js`, `ai.js`, `learn.js`, `sync.js`, `theme.js`, `effects.js`, `device.js` e `vendor/` (ZXing, Fuse.js, Flatpickr) |
+| `js/sync.js` | Sincronização com Firebase Firestore (desligada até colar a config) |
+| `firestore.rules` | Regras de segurança do Firestore (publicar com o Firebase CLI) |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar como app |
-| `sw.js` | Permite abrir sem internet |
+| `sw.js` | Permite abrir sem internet (cache `estoque99-v183`) |
 | `icons/` | Ícones do app (iPhone, Android, computador) |
 | `iniciar-site.bat` / `iniciar-site.sh` | Abrem o site em localhost:8000 para usar a IA no computador |
