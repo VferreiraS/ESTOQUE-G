@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 185 (`meta estoque99-version` + `CACHE` `estoque99-v185` no `sw.js` + `?v=185` nos arquivos `app/`), publicada em 06/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 186 (`meta estoque99-version` + `CACHE` `estoque99-v186` no `sw.js` + `?v=186` nos arquivos `app/`), publicada em 06/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v185 | **Correções de auditoria** (pedido do dono: analisar tudo que não funciona e consertar). HTML válido (saiu um `</style>` órfão no `index.html`), nome/ícone consistentes (`application-name` = StoK; favicon atual v159 em Privacidade/Termos), README atualizado (estava na v128), `tests/run.sh` agora roda também `v180_test`, `push_worker_test` e `relatorio_email_gs_test`, Firebase Hosting não publica mais `docs/`, `scripts/`, `push/` e `apps-script/`, e `scripts/hybrid-admin.js` voltou a ser JS válido e igual ao do app (estava com `<script>` e política de senha antiga). Sem mudança de comportamento do app. |
+| v186 | **Usabilidade no celular** (pedido do dono). Novo `app/css/v186-usabilidade.css`: período do Painel (`.pn-period button`, 40→44 px), baixar/remover foto do plano (`.ph-ic`, 36→44 px), selo de reação do chat (24→32 px), `.layout` com `100dvh` (sem rolagem extra sob a barra do Safari) e textarea de copiar mensagem em 16 px (sem zoom do iPhone ao focar). Teclado certo nos campos: `inputmode` numérico/decimal nos campos de número da conferência e dos alertas e `enterkeyhint="search"` nas buscas (notas, conversa e lista de conversas). Sem mudança de comportamento ou dados. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
