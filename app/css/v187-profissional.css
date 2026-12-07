@@ -1,0 +1,29 @@
+/* v187 · camada profissional: status offline, ajuda de atalhos e impressão limpa.
+   Tema escuro preto/vermelho preservado na tela; no papel, preto sobre branco
+   (legibilidade de relatório, não é modo claro do app). */
+.e187-net{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:1900;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:999px;background:#2a0505;color:#fff;border:1px solid rgba(255,90,90,.65);box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:14px;font-weight:650;text-align:center;pointer-events:none}
+.e187-net.ok{background:#0d2417;border-color:rgba(90,220,150,.6)}
+body.locked .e187-net{display:none!important}
+@media (min-width:901px){.e187-net{bottom:24px}}
+.e187-atalhos{border:1px solid rgba(255,255,255,.18);border-radius:18px;background:#101010;color:#f5f5f5;padding:22px;max-width:min(420px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.e187-atalhos::backdrop{background:rgba(0,0,0,.72)}
+.e187-atalhos h2{margin:0 0 14px;font-size:20px}
+.e187-atalhos dl{margin:0 0 18px;display:grid;gap:10px}
+.e187-atalhos dl div{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.e187-atalhos dt{white-space:nowrap}
+.e187-atalhos dd{margin:0;text-align:right;color:#d8d8d8}
+.e187-atalhos kbd{display:inline-block;min-width:24px;padding:2px 7px;border:1px solid rgba(255,255,255,.3);border-bottom-width:2px;border-radius:6px;background:#1c1c1c;font:600 13px ui-monospace,monospace;text-align:center}
+.e187-atalhos form{margin:0;text-align:right}
+.e187-atalhos button{min-height:44px}
+@media print{
+  @page{margin:14mm}
+  html body{background:#fff!important;color:#111!important}
+  .layout{display:block!important;min-height:auto!important}
+  .layout aside,#mobile-bottom,#toast,.e187-net,.e187-atalhos,.skip-link,.toolbar button,.more-actions,.bell-btn,dialog{display:none!important}
+  .content{padding:0!important;max-width:none!important}
+  .panel,.card,.stat{break-inside:avoid;box-shadow:none!important;border:1px solid #bbb!important;background:#fff!important;color:#111!important}
+  .hero{background:none!important;color:#111!important}
+  table{width:100%;border-collapse:collapse}
+  th,td{border-bottom:1px solid #ccc!important;color:#111!important}
+  a{color:#111!important;text-decoration:none}
+}
