@@ -7,7 +7,7 @@ export const OPCOES = {
   1: {
     nome: 'Prateleira',
     ideia: 'S montado com três prateleiras e duas colunas, com caixas nas prateleiras (estoque organizado).',
-    mark: 'M22 14h56v12H22zM22 14h12v40H22zM22 42h56v12H22zM66 42h12v44H66zM22 74h56v12H22zM46 30h10v10H46zM56 32h8v8h-8zM30 60h10v12H30z',
+    mark: 'M24 14h58l-6 13H36v12H24zM24 14h12v38H24zM24 42h52l6 13H30zM64 42h12v44H64zM18 73h58l-6 13H24z',
     grad: ['#ff6a48', '#d9140b'],
     bg: ['#1a0f0d', '#050404'],
   },

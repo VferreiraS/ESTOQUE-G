@@ -21,9 +21,9 @@ function mkRed(){if(icoRed)return;var l=link();var href=l?l.href:'';
 /* remove todos os ícones da aba e recria um <link rel="icon"> novo */
 function putIcon(href,type){try{var h=D.head||D.documentElement;D.querySelectorAll('link[rel~="icon"]').forEach(function(x){x.parentNode&&x.parentNode.removeChild(x)});
   var l=D.createElement('link');l.rel='icon';if(type)l.type=type;l.setAttribute('href',href);h.appendChild(l)}catch(e){}}
-function setIco(red){if(red){if(!icoRed)return;if(!icoBase){var l=link();icoBase={href:l?(l.getAttribute('href')||''):'icons/favicon-v159.png',type:l?(l.getAttribute('type')||''):'image/png'}}
+function setIco(red){if(red){if(!icoRed)return;if(!icoBase){var l=link();icoBase={href:l?(l.getAttribute('href')||''):'icons/stok.svg',type:l?(l.getAttribute('type')||''):'image/png'}}
     var c=link();if(c&&c.getAttribute('href')===icoRed)return;putIcon(icoRed,'image/png')}
-  else if(icoBase){var b=icoBase;var c2=link();if(!c2||c2.getAttribute('href')!==b.href)putIcon(b.href||'icons/favicon-v159.png',b.type||'image/png')}}
+  else if(icoBase){var b=icoBase;var c2=link();if(!c2||c2.getAttribute('href')!==b.href)putIcon(b.href||'icons/stok.svg',b.type||'image/png')}}
 function mobile(){try{var ua=navigator.userAgent||'';if(/iPhone|iPad|iPod|Android|Mobile|Silk|Kindle|BlackBerry|Opera Mini|IEMobile/i.test(ua))return true;
   if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)return true;
   return W.matchMedia('(pointer:coarse)').matches&&W.matchMedia('(hover:none)').matches}catch(e){return false}}

@@ -7,9 +7,9 @@
    v141 (pedido do dono: "não quero que o app abra enquanto não clicar no botão de entrar"): na abertura do app (a 1ª da
    sessão) a animação para no quadro final e a abertura fica na frente, sem prazo, até tocar em "Entrar" (destrava o áudio
    e toca o som de abertura uma vez). Enquanto isso o resto da página fica inerte e as janelas (showModal) esperam.
-   v159: o S final é o logo novo escolhido pelo dono (opção 1, "Prateleira"), tirado do caminho S_PATH (não da fonte).
+   v188: o S final é o logo novo pedido pelo dono (prateleiras com cortes de corredor), tirado do caminho S_PATH (não da fonte).
    Falha segura: erro ao montar a abertura = ela sai. Testes antigos (localhost) usam e99-test-autointro=1: some sozinha. */
-var S_PATH='M22 14h56v12H22zM22 14h12v40H22zM22 42h56v12H22zM66 42h12v44H66zM22 74h56v12H22zM46 30h10v10H46zM56 32h8v8h-8zM30 60h10v12H30z';
+var S_PATH='M24 14h58l-6 13H36v12H24zM24 14h12v38H24zM24 42h52l6 13H30zM64 42h12v44H64zM18 73h58l-6 13H24z';
 var RED=[255,42,31],DUR=2.1,END=2800,END_R=950;
 var active=null,removeTimer=0,anim=null,held=false,inerted=[],mo=null,waitDlg=[],nativeSM=null,keyH=null,watch=0;
 function off(){return false}
@@ -24,7 +24,7 @@ function cl(t,a,b){return Math.min(1,Math.max(0,(t-a)/(b-a)))}
 function headFont(){try{var f=getComputedStyle(document.body).getPropertyValue('--font-head').trim();if(f)return f}catch(x){}return "'Space Grotesk',system-ui,sans-serif"}
 /* amostra o S numa grade: devolve os centros dos quadradinhos (até n) e o passo */
 function sampleS(sz,n,fam){var o=document.createElement('canvas');o.width=o.height=sz;var g=o.getContext('2d');if(!g)return null;g.fillStyle='#fff';
-  /* v159: o S é o logo novo (opção 1, "Prateleira": três prateleiras, duas colunas e caixas), desenhado pelo caminho, sem fonte */
+  /* v188: o S é o logo novo (três prateleiras com cortes de corredor), desenhado pelo caminho, sem fonte */
   var useText=false;try{g.save();g.translate(sz*.5,sz*.5);var sc0=sz/76;g.scale(sc0,sc0);g.translate(-50,-50);g.fill(new Path2D(S_PATH));g.restore()}catch(x){return null}
   var d=g.getImageData(0,0,sz,sz).data;
   function pts(step){var r=[];for(var y=step/2;y<sz;y+=step)for(var x=step/2;x<sz;x+=step)if(d[((y|0)*sz+(x|0))*4+3]>128)r.push([x,y]);return r}
