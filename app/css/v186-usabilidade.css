@@ -1,0 +1,20 @@
+/* v186 · usabilidade no celular (pedido do dono). Só alvos de toque e zoom do iPhone;
+   sem mudança de comportamento, dados ou identidade (preto e vermelho, tema escuro).
+   Evidências na v185:
+   - .pn-period button tinha min-height:40px (painel.css) e ficava fora da regra de 44px
+     do v164/v175 (excluído nas listas :not(...)).
+   - .ph-ic (baixar/remover foto do plano) tinha 36x36px (v160.css).
+   - selo de reação do chat tinha 24px de altura (v165-e.css) — alvo difícil de tocar.
+   - .layout tinha min-height:100vh sem dvh (ds-grupo.css, depois do device-compat.css),
+     o que no Safari do iPhone deixa rolagem extra sob a barra do navegador.
+   - textarea de copiar mensagem tinha fonte efetiva de 15px (regra geral do v164 sobre
+     os 13px do v144-msg.css): abaixo de 16px o iPhone dá zoom ao focar. */
+.layout{min-height:100dvh}
+#e99-msg .e99m-manual textarea{font-size:16px!important}
+@media (max-width:900px),(pointer:coarse){
+  body.dark #view .pn-period button{min-height:44px}
+  #view .plan-photos .ph-ic{width:44px;height:44px}
+  html body.dark #view #chat-list .chat-msg .reacts{top:-18px}
+  html body.dark #view #chat-list .chat-msg:has(.reacts){margin-top:24px!important}
+  html body.dark #view #chat-list .chat-msg .reacts button{min-height:32px!important;height:32px;min-width:32px}
+}
