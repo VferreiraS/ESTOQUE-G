@@ -28,4 +28,4 @@ código de terceiros; leve para celular e offline/PWA; sem CDN.
   PC (v182); animação nunca deixa conteúdo invisível.
 - Novo logotipo/ícone: S formado por três prateleiras com cortes de
   corredor, vermelho sobre fundo escuro; fonte em `docs/logos/v188.svg` e
-  `docs/logos/v188-marca.svg`, PNGs `-v188` gerados (aguardando upload: a ferramenta de publicação só aceita texto UTF-8; até lá manifest/apple-touch seguem nos PNGs `-v159` e o favicon é o SVG novo).
+  `docs/logos/v188-marca.svg`, PNGs `-v188` enviados pelo navegador do GitHub e referências trocadas na v189 (manifest/apple-touch/notificações nos PNGs `-v188`; favicon SVG novo).

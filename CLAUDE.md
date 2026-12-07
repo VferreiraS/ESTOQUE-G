@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 188 (`meta estoque99-version` + `CACHE` `estoque99-v188` no `sw.js` + `?v=188` nos arquivos `app/`), publicada em 07/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 189 (`meta estoque99-version` + `CACHE` `estoque99-v189` no `sw.js` + `?v=189` nos arquivos `app/`), publicada em 07/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v188 | **UI conceitual, novo logo/ícone e efeitos** (pedido do dono: app "muito estático"; pesquisar projetos do GitHub de UI/fluidez). Novo logotipo: S de três prateleiras com cortes de corredor, vermelho sobre escuro (fonte `docs/logos/v188.svg`/`v188-marca.svg`; favicon SVG novo; PNGs `-v188` gerados mas aguardando upload (ferramenta de publicação não aceita binário — manifest/apple-touch/notificações ainda nos PNGs `-v159`, e `app/img/stok-logo.png`/`inicio-s.png` novos também aguardam upload)). Novo `app/css/v188-ui.css` + `app/js/v188-efeitos.js`: respiro, títulos mais fortes, cartões com menos borda e mais contraste, indicador do item ativo, foco visível, entrada escalonada de cartões/listas, press ao tocar, microanimação do logo e diálogos suaves — CSS/WAAPI nativos inspirados no AutoAnimate (MIT), nenhum código de terceiros incluído (pesquisa e descartes em `docs/ui-fluidez-v188.md`). Respeita `prefers-reduced-motion`, login e bloqueio do PC (v182); sem mudar fluxos/dados. No iPhone, o ícone novo pode exigir remover e readicionar o app à Tela de Início. |
+| v189 | **Ícone novo valendo** (continuação da v188): os PNGs `-v188` foram enviados pelo navegador do GitHub para os dois branches e todas as referências saíram dos PNGs `-v159` para os `-v188` — manifest, apple-touch, og:image, pré-cache do `sw.js`, notificações (`notify.js`, `core.js`, `push/sw-push.js`) e banner/impressão (`v144-msg.js`); `app/img/stok-logo.png`/`inicio-s.png` novos também no ar. Testes de ícone atualizados (`v123_test`, `v144_msg_test`, `v159_logo_test`, `v188_test`). Sem mudança de fluxo/dados. No iPhone, o ícone novo pode exigir remover e readicionar o app à Tela de Início. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
