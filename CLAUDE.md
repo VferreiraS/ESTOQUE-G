@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 186 (`meta estoque99-version` + `CACHE` `estoque99-v186` no `sw.js` + `?v=186` nos arquivos `app/`), publicada em 06/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 187 (`meta estoque99-version` + `CACHE` `estoque99-v187` no `sw.js` + `?v=187` nos arquivos `app/`), publicada em 07/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v186 | **Usabilidade no celular** (pedido do dono). Novo `app/css/v186-usabilidade.css`: período do Painel (`.pn-period button`, 40→44 px), baixar/remover foto do plano (`.ph-ic`, 36→44 px), selo de reação do chat (24→32 px), `.layout` com `100dvh` (sem rolagem extra sob a barra do Safari) e textarea de copiar mensagem em 16 px (sem zoom do iPhone ao focar). Teclado certo nos campos: `inputmode` numérico/decimal nos campos de número da conferência e dos alertas e `enterkeyhint="search"` nas buscas (notas, conversa e lista de conversas). Sem mudança de comportamento ou dados. |
+| v187 | **Camada profissional** (pedido do dono: pesquisar repos públicos de estoque e adicionar funções). Novo `app/js/v187-profissional.js` + `app/css/v187-profissional.css`, ideias reimplementadas sem copiar código: aviso global "Sem internet — trabalhando offline" (e "Conexão restabelecida"), ajuda de atalhos com `?` (documenta Ctrl+K, `/`, Esc, Ctrl+L já existentes) e impressão limpa (sem navegação/botões, preto sobre branco no papel, margens e tabelas legíveis). Sem mudança de dados ou comportamento de negócio. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
