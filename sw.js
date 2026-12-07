@@ -1,6 +1,6 @@
 /* Estoque 99 · service worker: abre sem internet e permite instalar como app. */
 const CACHE_PREFIX = 'estoque99-';
-const CACHE = 'estoque99-v188';
+const CACHE = 'estoque99-v189';
 const VERSION = (CACHE.match(/-v(\d+)$/) || [])[1] || '';
 /* v135: blocos do app (antes inline no index.html). A versão vai no endereço (?v=) para nunca misturar HTML novo com JS velho.
    Arquivo novo em app/ = acrescentar aqui e no index.html. */
@@ -193,11 +193,11 @@ const CORE = [
   './manifest.webmanifest',
   './privacidade.html',
   './termos.html',
-  './icons/apple-touch-v159.png',
-  './icons/icon-192-v159.png',
-  './icons/icon-512-v159.png',
-  './icons/icon-maskable-v159.png',
-  './icons/favicon-v159.png',
+  './icons/apple-touch-v188.png',
+  './icons/icon-192-v188.png',
+  './icons/icon-512-v188.png',
+  './icons/icon-maskable-v188.png',
+  './icons/favicon-v188.png',
   './icons/stok.svg',
   /* v86: bibliotecas carregadas sob demanda ficam guardadas para funcionar sem internet */
   './vendor/zxing.min.js',

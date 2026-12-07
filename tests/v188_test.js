@@ -25,9 +25,9 @@ ok(sw.includes("'app/css/v188-ui.css'") && sw.includes("'app/js/v188-efeitos.js'
 for (const p of ['privacidade.html', 'termos.html']) ok(read(p).includes('icons/stok.svg'), p + ' favicon SVG novo');
 for (const p of ['app/js/intro.js', 'app/js/v114-logo.js', 'app/js/v123.js', 'app/js/seasons.js'])
   ok(read(p).includes(NEW), p + ' com o S novo');
-for (const [p, w, h] of [['icons/icon-192-v159.png', 192, 192], ['icons/icon-512-v159.png', 512, 512],
-  ['icons/icon-maskable-v159.png', 512, 512], ['icons/apple-touch-v159.png', 180, 180],
-  ['icons/favicon-v159.png', 32, 32]]) {
+for (const [p, w, h] of [['icons/icon-192-v188.png', 192, 192], ['icons/icon-512-v188.png', 512, 512],
+  ['icons/icon-maskable-v188.png', 512, 512], ['icons/apple-touch-v188.png', 180, 180],
+  ['icons/favicon-v188.png', 32, 32]]) {
   const [aw, ah] = pngSize(p);
   ok(aw === w && ah === h, p + ' ' + w + 'x' + h);
 }

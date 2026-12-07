@@ -1,7 +1,7 @@
 
 (function(){
 'use strict';
-/* v188: o S é o logo novo (prateleiras com cortes de corredor); favicon icons/stok.svg (PNG -v188 aguardando upload).
+/* v188: o S é o logo novo (prateleiras com cortes de corredor); favicon icons/stok.svg (PNG -v188 publicado na v189).
    v123: aparelho Apple usa a fonte do sistema (SF); logo = ícone squircle de vidro com o S nas cores do tema (ícone original, não é o da Apple). */
 var D=document,H=D.documentElement;
 try{var ua=navigator.userAgent||'',pf=navigator.platform||'';if(/iPhone|iPad|iPod|Macintosh|Mac OS X/.test(ua)||/^Mac|iPhone|iPad/.test(pf))H.classList.add('e99-apple')}catch(e){}
