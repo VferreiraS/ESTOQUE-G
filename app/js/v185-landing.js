@@ -22,11 +22,12 @@
   function gl2(){try{return !!(window.WebGL2RenderingContext&&document.createElement('canvas').getContext('webgl2'))}catch(e){return false}}
   function weak(){var n=navigator;return (n.hardwareConcurrency||8)<=2||(n.deviceMemory&&n.deviceMemory<=2)||(n.connection&&n.connection.saveData)}
   var mounts=[],mod=null,can3d=null;
-  function want3d(){if(can3d===null)can3d=!RM.matches&&!weak()&&gl2()&&!/[?&]no3d\b/.test(location.search);return can3d&&!RM.matches}
+  /* v190: logo 3D (prateleira) desligado: o logo vigente é o do dono (v188/v189, icons/stok.svg) */
+  function want3d(){return false;if(can3d===null)can3d=!RM.matches&&!weak()&&gl2()&&!/[?&]no3d\b/.test(location.search);return can3d&&!RM.matches}
   function stage(where,cls){
     if(!where||where.querySelector('.e99-stage'))return;
     var s=document.createElement('div');s.className='e99-stage '+cls;s.setAttribute('aria-hidden','true');
-    s.innerHTML='<img class="e99-stage-poster" alt="" src="app/img/logo-3d.webp" decoding="async"><span class="e99-laser"></span>';
+    s.innerHTML='<img class="e99-stage-poster" alt="" src="icons/stok.svg" decoding="async"><span class="e99-laser"></span>';
     where.insertBefore(s,where.firstChild);
     if(!want3d())return;
     var start=function(){if(!s.isConnected)return;(mod||(mod=import('./v185-3d.mjs'))).then(function(m){if(!s.isConnected||RM.matches)return;var off=m.mount(s,{low:COARSE});mounts.push({el:s,off:off})}).catch(function(){can3d=false})};

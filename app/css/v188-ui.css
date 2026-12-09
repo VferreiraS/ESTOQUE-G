@@ -1,0 +1,75 @@
+/* v188 · UI conceitual + fluidez (pedido do dono: novo logo/ícone e efeitos,
+   app "muito estático"). Pesquisa em projetos do GitHub em
+   docs/ui-fluidez-v188.md: nenhuma biblioteca incluída — CSS/WAAPI nativos
+   inspirados no AutoAnimate (MIT), leves e offline. Tema só escuro
+   preto/vermelho; vermelho só onde importa. Sem mudar fluxos/dados.
+   Preserva v186 (alvos 44px, inputs 16px, safe-area, 100dvh) e v187. */
+:root{
+  --e188-ease:cubic-bezier(.22,.9,.28,1);
+  --e188-card:#111113;
+  --e188-line:rgba(255,255,255,.07);
+  --e188-red:#f52319;
+}
+/* respiro e títulos mais fortes */
+body.dark #view{padding-top:18px}
+body.dark #view h1,body.dark #view .page-title{letter-spacing:-.02em;font-weight:800}
+body.dark #view h2{letter-spacing:-.01em}
+body.dark .hero,body.dark .hero-home{border-radius:22px}
+/* cartões: menos borda, mais contraste */
+body.dark #view :is(.panel,.card,.stat,.ini-count){
+  background:var(--e188-card);
+  border:1px solid var(--e188-line);
+  border-radius:18px;
+  box-shadow:0 10px 28px rgba(0,0,0,.38);
+}
+body.dark #view .stat b{letter-spacing:-.02em}
+/* navegação: indicador do item ativo */
+body.dark #mobile-bottom button{position:relative;transition:color .22s var(--e188-ease),transform .22s var(--e188-ease)}
+body.dark #mobile-bottom button[aria-current="page"]::after,
+body.dark #mobile-bottom button.active::after{
+  content:"";position:absolute;left:50%;bottom:4px;width:18px;height:3px;
+  border-radius:999px;background:var(--e188-red);transform:translateX(-50%);
+}
+body.dark aside .nav button{transition:background-color .22s var(--e188-ease),transform .22s var(--e188-ease)}
+/* foco visível consistente */
+body.dark :is(button,a,input,select,textarea):focus-visible{
+  outline:2px solid var(--e188-red);outline-offset:2px;
+}
+/* entrada animada (transform/opacity; nunca começa invisível de verdade) */
+@keyframes e188-rise{
+  from{opacity:.35;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+body.dark:not(.locked) #view .e188-in{
+  animation:e188-rise .34s var(--e188-ease) both;
+  animation-delay:calc(var(--e188-i,0)*45ms);
+}
+/* feedback ao tocar: press leve (complementa o ripple da v178) */
+body.dark #view :is(button,.btn,.ini-count,.stat):active{transform:scale(.975)}
+body.dark #view :is(button,.btn,.ini-count,.stat){transition:transform .16s var(--e188-ease)}
+/* microanimação do logo novo */
+@keyframes e188-logo{
+  0%{transform:translateY(2px) scale(.96);opacity:.6}
+  60%{transform:translateY(-1px) scale(1.02);opacity:1}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+body.dark .brand .logo img,body.dark .v169-logo,body.dark .ini-logo,body.dark img.entry-logo{
+  animation:e188-logo .6s var(--e188-ease) both;
+}
+/* diálogos entram suaves */
+@keyframes e188-dialog{
+  from{opacity:.4;transform:translateY(12px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+body.dark dialog[open]{animation:e188-dialog .28s var(--e188-ease) both}
+@media (prefers-reduced-motion:reduce){
+  body.dark #view .e188-in,
+  body.dark .brand .logo img,body.dark .v169-logo,body.dark .ini-logo,body.dark img.entry-logo,
+  body.dark dialog[open]{animation:none}
+  body.dark #view :is(button,.btn,.ini-count,.stat),
+  body.dark #mobile-bottom button,body.dark aside .nav button{transition:none}
+  body.dark #view :is(button,.btn,.ini-count,.stat):active{transform:none}
+}
+@media print{
+  body.dark #view :is(.panel,.card,.stat){box-shadow:none}
+}

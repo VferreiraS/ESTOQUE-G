@@ -2,12 +2,13 @@
    390×844: fontes Archivo/Inter da landing, tokens (#000, botão em pílula com degradê), sem rolagem lateral; efeitos sem bloquear toque. */
 const L=require('./lib.js');const {ok}=L;const fs=require('fs');const BASE=process.env.BASE||'http://localhost:8000';
 (async()=>{const b=await L.chromium.launch();const errs=[];
- const sw=fs.readFileSync(__dirname+'/../sw.js','utf8');ok(/estoque99-v185/.test(sw)&&!/['"]\.?\/?landing\//.test(sw.split('self.addEventListener')[0]),'sw v185 e landing fora do pré-cache');
+ const sw=fs.readFileSync(__dirname+'/../sw.js','utf8');ok(/estoque99-v190/.test(sw)&&!/['"]\.?\/?landing\//.test(sw.split('self.addEventListener')[0]),'sw v190 e landing fora do pré-cache');
  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
  await p.goto(BASE+'/index.html');await p.waitForTimeout(2500);
  const a=await p.evaluate(()=>{const l=document.querySelector('#auth-screen .e99-landing-link');return l&&{href:l.getAttribute('href'),t:l.textContent,h:l.getBoundingClientRect().height,tg:l.target}});
  ok(a&&a.href==='landing/'&&/Conheça o StoK/.test(a.t)&&a.h>=44&&!a.tg,'tela de entrar: link Conheça o StoK (mesma aba, 44 px)');
  ok(await p.evaluate(()=>!!document.querySelector('#auth-screen .e99-stage img.e99-stage-poster')),'tela de entrar: palco do logo com pôster');
+ ok(await p.evaluate(()=>{const i=document.querySelector('#auth-screen .e99-stage img');return /icons\/stok\.svg/.test(i.getAttribute('src'))&&!document.querySelector('.e99-stage canvas')}),'v190: palco mostra o logo do dono (sem 3D)');
  const r=await p.request.get(BASE+'/landing/');const body=await r.text();ok(r.ok()&&/href="\.\.\/"/.test(body)&&!/_blank/.test(body),'landing/ responde e "Abrir o StoK" volta para ../ na mesma aba');
  await L.signup(p,'lp'+Date.now().toString(36));
  const n=await p.evaluate(()=>{const l=document.querySelector('#nav .e99-landing-link');return l&&l.getAttribute('href')});ok(n==='landing/','menu: Conheça o StoK');

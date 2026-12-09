@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 185 (`meta estoque99-version` + `CACHE` `estoque99-v185` no `sw.js` + `?v=185` nos arquivos `app/`), publicada em 09/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 190 (`meta estoque99-version` + `CACHE` `estoque99-v190` no `sw.js` + `?v=190` nos arquivos `app/`), publicada em 09/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v185 | **Landing dentro do app + visual da landing no app todo** (pedido do dono). Build do `stok-landing` em `landing/` (caminhos relativos, `\ufffd` escapado; "Abrir o StoK" volta para `../` na mesma aba); fora do pré-cache (o SW deixa `/landing/` ir à rede). Link "Conheça o StoK" no menu, no Mais e na tela de entrar (`app/js/v185-landing.js`). Camada `app/css/v185-landing.css` (última): preto #000/#090808, linhas #302D2D, vermelho #F50001/#FA292B, botão principal em pílula com degradê #FA191A→#D10201, Archivo largo (títulos/números) e Inter (texto) em `vendor/fonts/archivo-*.woff2`/`inter-v185-*.woff2`. Efeitos: logo 3D "Prateleira" (three.js local em `app/vendor/three`, `app/js/v185-3d.mjs`, sob demanda; pôster `app/img/logo-3d.webp` com "menos movimento"/aparelho fraco/sem WebGL 2) na tela de entrar e no Início, laser (palco e câmera da conferência), faixa corrida no Início, barra de progresso, grão, revelação escalonada só por deslocamento, anel do mouse da v161/v178 com o visual da landing (sem duplicar), setas no hover. Teste `v185_test`. |
+| v190 | **Camada da landing publicada como v190** (trabalho local "v185 landing" mesclado sobre v185–v189 do dono). Landing em `landing/` (fora do pré-cache), link "Conheça o StoK" (`app/js/v185-landing.js`), camada `app/css/v185-landing.css` carregada **depois** da `v188-ui.css`: vence em cores (preto/vermelho da landing), fontes (Archivo/Inter) e botões em pílula, **nunca no logo**. Logo 3D "Prateleira" (`v185-3d.mjs`, three.js, `logo-3d.webp`) **desligado** porque não bate com o logo novo do dono (v188/v189): o palco mostra `icons/stok.svg`. Arquivos 3D ficam no repo, fora do pré-cache. Teste `v185_test`. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -76,7 +76,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - v172: Início voltou ao visual da v169 no iPhone (aparece inteiro e responde ao toque); a arte da v170 só volta depois de testada no iPhone.
 - v173: topo do iPhone com logo, StoK / ESTOQUE 99, busca, sino e perfil sem nada por cima de nada.
 - v174: app todo preto e vermelho no iPhone e no PC (todas as telas e o chat); dizer onde ainda aparece outra cor ou texto difícil de ler.
-- v185: visual da landing e logo 3D fluidos no iPhone real (Safari e app da tela inicial) e no PC da loja; "Conheça o StoK" abre a landing e "Abrir o StoK" volta ao app; offline o app abre normal.
+- v190: visual da landing (sem logo 3D) fluido no iPhone real (Safari e app da tela inicial) e no PC da loja; "Conheça o StoK" abre a landing e "Abrir o StoK" volta ao app; offline o app abre normal.
 - v182: bloqueio no PC da loja: Ctrl+L, sem uso 5 min, minimizar > 30 s; Windows Hello no PC real; confirmar que por AnyDesk/RDP o Hello não abre.
 - v181: chat temporário no iPhone/PC reais (aviso, relógio, mensagem some 48 h depois de lida por todos); **deploy das regras** `firebase deploy --only firestore:rules` para quem não é autor apagar na nuvem.
 - v180: câmera da conferência no iPhone real com o polyfill (EAN, Code128 da DANFE, QR); busca do topo com erro de digitação.
@@ -104,7 +104,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - Selos: removidos na v122. **Perfil voltou na v127 sem selos** (foto/nome no chat e na Equipe, "Ver perfil").
 - **Contas só pelo gestor (v127):** ninguém cria conta pela tela de entrar; o gestor cria e manda um link de acesso de uso único.
 - **Auxiliar (v127):** cria NFs e planos, edita os que criou, usa o chat e o perfil; não exclui nada.
-- **Regra permanente de design:** em qualquer mudança de design, preservar o **logo vigente** (desde a v159: opção 1, "Prateleira" — S de prateleiras com caixas; menu, tela de entrar, ícones e S da abertura). Só o dono troca o logo (exceção dele na v158/v159, via `scripts/aplicar-logo.mjs`).
+- **Regra permanente de design:** em qualquer mudança de design, preservar o **logo vigente** (desde a v188/v189: logo novo do dono, `icons/stok.svg`; antes v159 opção 1, "Prateleira" — S de prateleiras com caixas; menu, tela de entrar, ícones e S da abertura). Só o dono troca o logo (exceção dele na v158/v159, via `scripts/aplicar-logo.mjs`).
 - Quer o app com aparência profissional de empresa global; tokens `--p-*` em `app/css/v164-pro.css` (guia em `docs/design-referencias.md`), cores em `app/css/v165-cores.css` (guia em `docs/paleta.md`).
 - Nome do app: **StoK** (S e K maiúsculos). Não usar "Lojas G" em nenhum texto do app (desde a v166); chaves `lojasg.estoque99.*` e o e-mail @lojasg.com.br continuam (são técnicos).
 - Quer que **qualquer mudança** seja comunicada ao Claude **automaticamente** via este arquivo.

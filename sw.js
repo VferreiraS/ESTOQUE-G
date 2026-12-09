@@ -1,6 +1,6 @@
 /* Estoque 99 · service worker: abre sem internet e permite instalar como app. */
 const CACHE_PREFIX = 'estoque99-';
-const CACHE = 'estoque99-v185';
+const CACHE = 'estoque99-v190';
 const VERSION = (CACHE.match(/-v(\d+)$/) || [])[1] || '';
 /* v135: blocos do app (antes inline no index.html). A versão vai no endereço (?v=) para nunca misturar HTML novo com JS velho.
    Arquivo novo em app/ = acrescentar aqui e no index.html. */
@@ -178,6 +178,11 @@ const APP_FILES = [
   'app/js/v185-landing.js',
   'app/js/v181-temp.js',
   'app/css/v179-fat.css',
+  'app/css/v186-usabilidade.css',
+  'app/js/v187-profissional.js',
+  'app/css/v187-profissional.css',
+  'app/css/v188-ui.css',
+  'app/js/v188-efeitos.js',
   'app/js/v175-voltar.js',
   'app/js/v175-diario.js',
   'app/img/stok-logo.png',
@@ -190,11 +195,12 @@ const CORE = [
   './manifest.webmanifest',
   './privacidade.html',
   './termos.html',
-  './icons/apple-touch-v159.png',
-  './icons/icon-192-v159.png',
-  './icons/icon-512-v159.png',
-  './icons/icon-maskable-v159.png',
-  './icons/favicon-v159.png',
+  './icons/apple-touch-v188.png',
+  './icons/icon-192-v188.png',
+  './icons/icon-512-v188.png',
+  './icons/icon-maskable-v188.png',
+  './icons/favicon-v188.png',
+  './icons/stok.svg',
   /* v86: bibliotecas carregadas sob demanda ficam guardadas para funcionar sem internet */
   './vendor/zxing.min.js',
   './vendor/fuse.min.js',
@@ -211,16 +217,11 @@ const CORE = [
   './vendor/fonts/inter-latin-ext.woff2',
   './vendor/fonts/space-grotesk-latin.woff2',
   './vendor/fonts/space-grotesk-latin-ext.woff2',
-  /* v185: fontes da landing (Archivo títulos, Inter texto) */
+  /* v190: fontes da landing (Archivo títulos, Inter texto) */
   './vendor/fonts/archivo-latin.woff2',
   './vendor/fonts/archivo-latin-ext.woff2',
   './vendor/fonts/inter-v185-latin.woff2',
-  './vendor/fonts/inter-v185-latin-ext.woff2',
-  /* v185: logo 3D (three.js local, MIT) e pôster estático */
-  './app/js/v185-3d.mjs',
-  './app/vendor/three/three.module.min.js',
-  './app/vendor/three/three.core.min.js',
-  './app/img/logo-3d.webp'
+  './vendor/fonts/inter-v185-latin-ext.woff2'
 ].concat(APP_FILES.map((f) => './' + f + '?v=' + VERSION));
 
 self.addEventListener('install', (event) => {
@@ -275,7 +276,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/sw.js') || request.cache === 'no-store') return;
-  /* v185: a landing (landing/) fica fora do cache do app: vai direto à rede */
+  /* v190: a landing (landing/) fica fora do cache do app: vai direto à rede */
   if (url.pathname.indexOf('/landing/') !== -1) return;
 
   const robot = url.pathname.endsWith('/robo.html');

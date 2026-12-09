@@ -7,7 +7,7 @@
    - Campo: "+" (foto, câmera, arquivo e áudio), "Mensagem...", emoji e enviar sempre à vista. */
 (function(){
 'use strict';
-var LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjZhNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkOTE0MGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBmaWxsPSJ1cmwoI3IpIiBkPSJNMjIgMTRoNTZ2MTJIMjJ6TTIyIDE0aDEydjQwSDIyek0yMiA0Mmg1NnYxMkgyMnpNNjYgNDJoMTJ2NDRINjZ6TTIyIDc0aDU2djEySDIyek00NiAzMGgxMHYxMEg0NnpNNTYgMzJoOHY4aC04ek0zMCA2MGgxMHYxMkgzMHoiLz48L3N2Zz4=';
+var LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjZhNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkOTE0MGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBmaWxsPSJ1cmwoI3IpIiBkPSJNMjQgMTRoNThsLTYgMTNIMzZ2MTJIMjR6TTI0IDE0aDEydjM4SDI0ek0yNCA0Mmg1Mmw2IDEzSDMwek02NCA0MmgxMnY0NEg2NHpNMTggNzNoNThsLTYgMTNIMjR6Ii8+PC9zdmc+';
 function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ic(p,w,sw){w=w||22;return '<svg aria-hidden="true" focusable="false" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.9)+'" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
 var I={menu:'<path d="M3.5 6h17M3.5 12h17M3.5 18h17"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',

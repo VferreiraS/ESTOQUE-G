@@ -4,7 +4,7 @@ App web de estoque: notas fiscais, conferência de volumes pela câmera, plano d
 Funciona no **computador**, no **iPhone/iPad** e no **Android**, inclusive sem internet, e pode ser instalado na tela inicial.
 
 - **No ar:** https://vferreiras.github.io/ESTOQUE-G/
-- **Versão atual:** 128 (acabamento: textos, ícones, plural, telas vazias e toques de 44 px no celular).
+- **Versão atual:** 189 (UI conceitual, novo logotipo/ícone e efeitos de fluidez; referências do ícone novo).
 
 ## Como funciona
 
@@ -17,13 +17,13 @@ Funciona no **computador**, no **iPhone/iPad** e no **Android**, inclusive sem i
 ## Telas
 
 Início · Plano de ação · Painel · Equipe · Corredores · Notas fiscais (com conferência por câmera) · Dados e ajuda · Alertas · Chat · Administração (gestor) · Perfil · Minha conta.
-Três temas escuros (Lilás, Violeta + Lima, Cinza + Lima) em Minha conta → Preferências.
+Tema escuro (preto e vermelho).
 
 ## Para desenvolver
 
-- Tudo está em `index.html` (HTML, CSS e JS), mais `sw.js` (funciona sem internet), `manifest.webmanifest`, `privacidade.html`, `termos.html`, `vendor/` e `icons/`.
-- Testes: `bash tests/run.sh` (servidor local, serviço de mensagens falso e emulador do Firebase). Um teste só: `bash tests/run.sh v128_test`.
-- Publicar: subir a versão em `index.html` e `robo.html` (`estoque99-version`) e em `sw.js` (`CACHE`), rodar os testes, enviar ao branch `claude/mobile-desktop-compatibility-tkbd2w` (GitHub Pages) e `npx firebase-tools deploy --only hosting`.
-- O histórico detalhado de cada versão está no `CLAUDE.md`.
+- O código fica em `index.html` (head e boot) + `app/js/` e `app/css/` (blocos do app), mais `sw.js` (funciona sem internet), `manifest.webmanifest`, `privacidade.html`, `termos.html`, `vendor/` e `icons/`. As regras do projeto estão no `CLAUDE.md`.
+- Testes: `bash tests/run.sh` (servidor local, serviço de mensagens falso e emulador do Firebase). Um teste só: `bash tests/run.sh v182_bloqueio_test`.
+- Publicar: subir a versão com `node scripts/bump-version.mjs <N>` (meta do `index.html` e do `robo.html`, `CACHE` do `sw.js` e `?v=` dos arquivos `app/`), rodar os testes, enviar ao branch `claude/mobile-desktop-compatibility-tkbd2w` (GitHub Pages) e `npx firebase-tools deploy --only hosting`.
+- O histórico detalhado de cada versão está em `docs/HISTORICO.md` (a última versão fica no `CLAUDE.md`).
 
 © 2026 Grupo Ferreira S/A. Todos os direitos reservados.
