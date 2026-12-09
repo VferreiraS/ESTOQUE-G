@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 184 (`meta estoque99-version` + `CACHE` `estoque99-v184` no `sw.js` + `?v=184` nos arquivos `app/`), publicada em 06/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 185 (`meta estoque99-version` + `CACHE` `estoque99-v185` no `sw.js` + `?v=185` nos arquivos `app/`), publicada em 09/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v182 | **Bloqueio do app no computador** (pedido do dono: impedir uso por acesso remoto no PC da empresa). `app/js/v182-bloqueio.js` + `app/css/v182-bloqueio.css`, só no PC (pointer fine e largura ≥ 900 px). Tela preta/vermelha com logo, conta e senha (confere com `authDecrypt`) ou Windows Hello (`bioUnwrap`, UV obrigatória). Bloqueia após X min sem uso (padrão 5; gestor escolhe 1/5/10/15 em Minha conta → "Bloqueio no computador", só gestor desliga; `e99-lock-on`/`e99-lock-min` no aparelho), aba oculta > 30 s, entrada sem digitar senha (sessão lembrada), Ctrl+L ou botão "🔒 Bloquear" no topo. Bloqueado: app `inert`+`aria-hidden`+invisível, `#view` esvaziado (redesenha ao abrir; o `state` decifrado continua na memória), atalhos bloqueados, título "StoK · bloqueado", notificações sem conteúdo; vale para todas as abas (BroadcastChannel/storage). 5 erros → espera 30 s, 1 min, 5 min. Testes antigos rodam com `e99-test-nolock` (lib.js). Teste `v182_bloqueio_test`. |
+| v185 | **Landing dentro do app + visual da landing no app todo** (pedido do dono). Build do `stok-landing` em `landing/` (caminhos relativos, `\ufffd` escapado; "Abrir o StoK" volta para `../` na mesma aba); fora do pré-cache (o SW deixa `/landing/` ir à rede). Link "Conheça o StoK" no menu, no Mais e na tela de entrar (`app/js/v185-landing.js`). Camada `app/css/v185-landing.css` (última): preto #000/#090808, linhas #302D2D, vermelho #F50001/#FA292B, botão principal em pílula com degradê #FA191A→#D10201, Archivo largo (títulos/números) e Inter (texto) em `vendor/fonts/archivo-*.woff2`/`inter-v185-*.woff2`. Efeitos: logo 3D "Prateleira" (three.js local em `app/vendor/three`, `app/js/v185-3d.mjs`, sob demanda; pôster `app/img/logo-3d.webp` com "menos movimento"/aparelho fraco/sem WebGL 2) na tela de entrar e no Início, laser (palco e câmera da conferência), faixa corrida no Início, barra de progresso, grão, revelação escalonada só por deslocamento, anel do mouse da v161/v178 com o visual da landing (sem duplicar), setas no hover. Teste `v185_test`. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -76,6 +76,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - v172: Início voltou ao visual da v169 no iPhone (aparece inteiro e responde ao toque); a arte da v170 só volta depois de testada no iPhone.
 - v173: topo do iPhone com logo, StoK / ESTOQUE 99, busca, sino e perfil sem nada por cima de nada.
 - v174: app todo preto e vermelho no iPhone e no PC (todas as telas e o chat); dizer onde ainda aparece outra cor ou texto difícil de ler.
+- v185: visual da landing e logo 3D fluidos no iPhone real (Safari e app da tela inicial) e no PC da loja; "Conheça o StoK" abre a landing e "Abrir o StoK" volta ao app; offline o app abre normal.
 - v182: bloqueio no PC da loja: Ctrl+L, sem uso 5 min, minimizar > 30 s; Windows Hello no PC real; confirmar que por AnyDesk/RDP o Hello não abre.
 - v181: chat temporário no iPhone/PC reais (aviso, relógio, mensagem some 48 h depois de lida por todos); **deploy das regras** `firebase deploy --only firestore:rules` para quem não é autor apagar na nuvem.
 - v180: câmera da conferência no iPhone real com o polyfill (EAN, Code128 da DANFE, QR); busca do topo com erro de digitação.

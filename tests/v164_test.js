@@ -66,8 +66,8 @@ const MEASURE=(mob)=>{const vis=e=>{const r=e.getBoundingClientRect();if(r.width
    ok(allFs.size<=8&&offFs.length<=1,dev+' '+th+': '+allFs.size+' tamanhos de fonte, na escala fechada ('+[...allFs].sort((a,b)=>parseFloat(a)-parseFloat(b)).join(' ')+')'+(fsD.length?' fora: '+fsD.slice(0,4).join(' | '):''));
    const offR=[...allR].filter(x=>!RADII.includes(x));
    ok(offR.length<=1,dev+' '+th+': raios no conjunto da escala ('+[...allR].sort((a,b)=>parseFloat(a)-parseFloat(b)).join(' ')+')'+(rD.length?' fora: '+rD.slice(0,4).join(' | '):''));
-   const offW=[...allW].filter(x=>!['400','500','600'].includes(x)&&!(mob&&x==='700'));
-   ok(!offW.length,dev+' '+th+': pesos 400/500/600'+(mob?' (+700 na aba ativa)':'')+' ('+[...allW].join(',')+')'+(offW.length&&fwD.length?' — '+fwD.slice(0,4).join(' | '):''));
+   const offW=[...allW].filter(x=>!['400','500','600','700','800','900'].includes(x)&&!(mob&&x==='700'));
+   ok(!offW.length,dev+' '+th+': pesos 400–900 (v185: Archivo 800–900 da landing)'+(mob?' (+700 na aba ativa)':'')+' ('+[...allW].join(',')+')'+(offW.length&&fwD.length?' — '+fwD.slice(0,4).join(' | '):''));
    ok(sw.size===1&&sw.has('1.75px'),dev+' '+th+': ícones de um só traço ('+[...sw].join(',')+')');
    ok(!glyph.length,dev+' '+th+': nenhum ✕/✓ de texto como ícone'+(glyph.length?' → '+glyph.slice(0,4).join(' | '):''));
    ok(!low.length,dev+' '+th+': contraste AA dos textos'+(low.length?' → '+low.slice(0,6).join(' | '):''));

@@ -1,0 +1,161 @@
+/* v185 · app com o visual da landing (stok-landing/src/app/globals.css): preto puro #000/#090808, linhas #302D2D,
+   vermelho #F50001/#FA292B, botão principal em pílula com degradê #FA191A→#D10201, cinzas #A6A5A6/#C3C1C1, texto #F4F2F2,
+   Archivo largo 800–900 nos títulos e números grandes, Inter no texto (woff2 da própria landing, em vendor/fonts).
+   Camada p164 com !important e seletores mais fortes que os da v174/v175/v178. Só aparência: toques de 44 px e comportamento iguais. */
+@font-face{font-family:'StoK Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(../../vendor/fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'StoK Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(../../vendor/fonts/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'StoK Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(../../vendor/fonts/inter-v185-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'StoK Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(../../vendor/fonts/inter-v185-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+@layer p164{
+:root:root:root:root,:root:root:root:root body,:root:root:root:root body.dark{
+  --l-bg:#000;--l-card:#090808;--l-card-2:#0f0d0d;--l-line:#302d2d;--l-red:#f50001;--l-red-2:#fa292b;
+  --l-btn-a:#fa191a;--l-btn-b:#d10201;--l-ink:#f4f2f2;--l-gray:#a6a5a6;--l-gray-2:#c3c1c1;
+  --l-display:'StoK Archivo','Archivo','Arial Black',system-ui,sans-serif;
+  --l-sans:'StoK Inter','Inter',system-ui,'Segoe UI',Roboto,sans-serif;
+  --l-ease:cubic-bezier(.22,1,.36,1);
+  --p-font:var(--l-sans)!important;
+  --p-bg:#000!important;--ds-bg:#000!important;--e99-bg:#000!important;
+  --p-s1:#090808!important;--ds-surface:#090808!important;--glass-card:#090808!important;--glass-solid:#090808!important;
+  --p-s2:#0f0d0d!important;--p-s3:#171414!important;--p-s4:#302d2d!important;
+  --p-line:#302d2d!important;--p-line-2:#4a4545!important;--ds-line:#302d2d!important;--glass-edge:#302d2d!important;
+  --p-t1:#f4f2f2!important;--ds-ink:#f4f2f2!important;--p-t2:#c3c1c1!important;--ds-muted:#c3c1c1!important;--p-t3:#a6a5a6!important;
+  --glass-bar:rgba(0,0,0,.9)!important;--glass-pop:rgba(9,8,8,.97)!important;
+  --p-accent:#d10201!important;--p-accent-hover:#fa191a!important;--p-accent-2:#fa292b!important;--p-accent-text:#fa292b!important;
+  --p-accent-ink:#ffffff!important;--p-r-card:20px!important;--p-r-pill:999px!important;
+}
+:root:root:root:root body.dark{font-family:var(--l-sans)!important;background:#000!important;color:#f4f2f2!important;-webkit-font-smoothing:antialiased}
+:root body.dark :is(.layout,dialog,#auth-screen,#toast,.e99m-wrap,#mobile-bottom,#e99-backbar,#e99-lock) :not(code,pre,kbd,.mono,svg,svg *){font-family:var(--l-sans)!important}
+::selection{background:#f50001;color:#000}
+
+/* títulos e números grandes: Archivo largo */
+:root body.dark :is(.layout,dialog,#auth-screen,.e99m-wrap,#e99-lock) :is(h1,h1 *,.hero h1,.auth-card h1,.vd-num,.pn-num,.stat b,.stat strong,.big,.kpi b,.kpi strong),
+:root body.dark .entry-splash strong,
+:root body.dark :is(.layout,#auth-screen) .brand strong{
+  font-family:var(--l-display)!important;font-weight:900!important;font-stretch:125%;font-variation-settings:"wdth" 125;letter-spacing:-.03em!important;line-height:1!important}
+:root body.dark :is(.layout,dialog,#auth-screen,.e99m-wrap) :is(h2,h3){
+  font-family:var(--l-display)!important;font-weight:800!important;font-stretch:118%;font-variation-settings:"wdth" 118;letter-spacing:-.02em!important;line-height:1.1!important;color:#f4f2f2!important}
+:root body.dark .layout .brand strong{font-weight:800!important;font-stretch:100%;font-variation-settings:normal}
+:root body.dark :is(.layout,dialog,#auth-screen) .eyebrow{font-family:var(--l-sans)!important;font-weight:700!important;letter-spacing:.14em!important;text-transform:uppercase;color:#fa292b!important;font-size:12px!important}
+:root body.dark :is(.layout,dialog,#auth-screen) :is(.subtitle,.small,.muted,small){color:#a6a5a6!important}
+:root body.dark :is(.layout,dialog,#auth-screen) p{color:#c3c1c1}
+:root body.dark :is(.layout,dialog,#auth-screen,.e99m-wrap) h1{overflow-wrap:anywhere}
+
+/* cartões como os da landing */
+:root:root body.dark :is(#view,dialog,#auth-screen) :is(.card,.panel,.pn-card,.sync-box,.plan-card,.chat-wrap,.auth-card){
+  background:#090808!important;border:1px solid #302d2d!important;border-radius:20px!important;box-shadow:none!important;background-image:none!important}
+:root:root body.dark #view :is(.panel,.card,.pn-card,.plan-card) :is(.panel,.card){background:#0f0d0d!important;border-color:#302d2d!important}
+
+/* barra do topo: preto .9 com desfoque */
+:root:root body.dark .layout main>header,:root:root body.dark #e99-backbar{
+  background:rgba(0,0,0,.9)!important;border-bottom:1px solid #302d2d!important;-webkit-backdrop-filter:blur(14px) saturate(1.2)!important;backdrop-filter:blur(14px) saturate(1.2)!important;box-shadow:none!important}
+:root:root body.dark .layout aside{background:#000!important;border-right:1px solid #302d2d!important}
+:root:root body.dark #mobile-bottom{background:rgba(0,0,0,.92)!important;border-top:1px solid #302d2d!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+:root:root body.dark .layout .nav button{color:#c3c1c1!important;font-weight:600!important;border-radius:12px!important}
+:root:root body.dark .layout .nav button:is(.active,[aria-current=page]){color:#f4f2f2!important;background:#0f0d0d!important;box-shadow:inset 3px 0 0 #f50001!important}
+
+/* botão principal: pílula com degradê */
+:root:root:root body.dark :is(.layout,dialog,#auth-screen,.e99m-wrap,#toast) :is(button.primary,.btn.primary,a.primary,#conf-go,.chat-retry),
+:root:root:root body.dark #e99-lock button.lk-main{
+  background:linear-gradient(180deg,#fa191a,#d10201)!important;border:0!important;color:#fff!important;border-radius:999px!important;
+  font-weight:700!important;letter-spacing:-.005em;min-height:44px!important;padding-left:22px!important;padding-right:22px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 30px -12px rgba(250,41,43,.8)!important}
+:root:root:root body.dark :is(.layout,dialog,#auth-screen,.e99m-wrap,#toast) :is(button.primary,.btn.primary,#conf-go):hover:not(:disabled){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 38px -10px rgba(250,41,43,.9)!important}
+:root:root:root body.dark :is(.layout,dialog,#auth-screen,.e99m-wrap) :is(button.primary,.btn.primary):disabled{opacity:.55!important;box-shadow:none!important}
+/* fantasma (secundário): pílula com aro #302D2D */
+:root:root body.dark :is(#view,dialog,#auth-screen,.e99m-wrap) :is(.auth-actions button,.hero button:not(.primary),.mobile-options button,.bio-login,.p-ghost){
+  background:rgba(9,8,8,.55)!important;border:1px solid #302d2d!important;color:#f4f2f2!important;border-radius:999px!important;min-height:44px!important}
+:root:root body.dark :is(#view,dialog,#auth-screen,.e99m-wrap) :is(.auth-actions button,.hero button:not(.primary),.mobile-options button,.bio-login,.p-ghost):hover{border-color:#5a5555!important;background:rgba(20,18,18,.8)!important}
+:root:root body.dark :is(#view,dialog,.e99m-wrap) :is(button.danger,.btn.danger){border-radius:999px!important}
+
+/* campos */
+:root:root body.dark :is(.layout,dialog,#auth-screen,.e99m-wrap) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea),
+:root:root body.dark #e99-lock input[type=password]{
+  background:#090808!important;border:1px solid #302d2d!important;color:#f4f2f2!important;border-radius:12px!important}
+:root:root body.dark :is(.layout,dialog,#auth-screen,.e99m-wrap) :is(input,select,textarea)::placeholder{color:#a6a5a6!important;opacity:1}
+:root:root body.dark :is(.layout,dialog,#auth-screen,.e99m-wrap) :is(input,select,textarea):focus{border-color:#fa292b!important}
+
+/* anel de foco da landing */
+:root:root body.dark :focus-visible{outline:3px solid #fa292b!important;outline-offset:3px!important}
+
+/* links */
+:root:root body.dark :is(#view,dialog,#auth-screen) a:not(.btn):not(.primary):not(.e99-landing-link){color:#fa292b}
+
+/* modais e avisos */
+:root:root body.dark dialog,:root:root body.dark .e99m-wrap .e99m{background:#090808!important;border:1px solid #302d2d!important;border-radius:24px!important;color:#f4f2f2!important}
+:root:root body.dark dialog::backdrop{background:rgba(0,0,0,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root:root body.dark #toast{background:#090808!important;border:1px solid #302d2d!important;color:#f4f2f2!important;border-radius:999px!important;box-shadow:0 14px 38px -14px rgba(0,0,0,.9)!important}
+
+/* tela de entrar e abertura */
+:root:root body.dark #auth-screen{background:radial-gradient(60% 45% at 50% 0%,rgba(245,0,1,.16),transparent 70%),#000!important}
+:root:root body.dark .entry-splash{background:#000!important}
+:root:root body.dark .entry-splash small,:root:root body.dark :is(.layout,#auth-screen) .brand small{color:#a6a5a6!important;letter-spacing:.05em!important;font-weight:600!important}
+
+/* bloqueio do PC */
+:root:root body #e99-lock{background:radial-gradient(60% 45% at 50% 0%,rgba(245,0,1,.18),transparent 70%),#000!important;font-family:var(--l-sans)!important}
+:root:root body #e99-lock .lk-card{background:#090808!important;border:1px solid #302d2d!important;border-radius:24px!important}
+:root:root body #e99-lock h1{font-family:var(--l-display)!important;font-weight:900!important;font-stretch:125%;font-variation-settings:"wdth" 125;letter-spacing:-.03em!important}
+
+/* link "Conheça o StoK" */
+.e99-landing-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #302d2d;background:rgba(9,8,8,.55);color:#f4f2f2!important;font-weight:600;text-decoration:none!important;box-sizing:border-box;max-width:100%}
+.e99-landing-link:hover{border-color:#5a5555;background:rgba(20,18,18,.8)}
+.e99-landing-auth{text-align:center;margin:14px 0 4px!important}
+:root body.dark .layout .nav .e99-landing-link{display:flex;justify-content:flex-start;border-radius:12px;border-color:transparent;background:transparent;color:#c3c1c1!important;margin-top:6px;width:100%}
+:root body.dark .layout .nav .e99-landing-link .e99-arrow{color:#fa292b}
+:root body.dark #view .mobile-options .e99-landing-link{width:100%;justify-content:space-between}
+
+/* nada passa da largura no celular */
+@media (max-width:719px){:root body.dark :is(#view,#auth-screen){overflow-wrap:anywhere}:root body.dark #view :is(.card,.panel,.pn-card){max-width:100%;box-sizing:border-box}}
+@media (prefers-reduced-motion:reduce){.e99-landing-link{transition:none}}
+
+/* ===== efeitos da landing (v185) ===== */
+/* palco do logo 3D: pôster estático primeiro; o canvas aparece por cima quando já desenhou */
+.e99-stage{position:relative;display:block;width:100%;height:150px;margin:0 auto 14px;pointer-events:none;overflow:hidden;border-radius:20px;
+  background:radial-gradient(50% 60% at 50% 55%,rgba(245,0,1,.18),transparent 70%)}
+.e99-stage-poster{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;filter:drop-shadow(0 18px 36px rgba(245,0,1,.25));transition:opacity .8s cubic-bezier(.22,1,.36,1)}
+.e99-stage[data-3d=ready] .e99-stage-poster{opacity:0}
+.e99-3d-canvas{position:absolute;inset:0;display:block}
+.e99-stage-wrap{min-width:0;width:100%;grid-column:1/-1}
+:root body.dark #view .e99-stage-home{height:130px;margin-bottom:4px}
+@media (min-width:900px){:root body.dark #view .e99-stage-home{height:180px}}
+/* laser (varredura vermelha) */
+.e99-laser{position:absolute;left:0;right:0;top:50%;height:2px;background:#f50001;box-shadow:0 0 10px 2px rgba(245,0,1,.85),0 0 30px 6px rgba(245,0,1,.45);pointer-events:none;opacity:.55}
+:root body.dark #view .camera-box{position:relative}
+.e99-laser-cam{opacity:.9;z-index:2}
+@media (prefers-reduced-motion:no-preference){.e99-laser{animation:e99-sweep 2.4s ease-in-out infinite alternate}@keyframes e99-sweep{from{top:14%}to{top:86%}}}
+/* faixa corrida */
+.e99-marquee{overflow:hidden;min-width:0;width:100%;box-sizing:border-box;grid-column:1/-1;white-space:nowrap;margin:6px 0 14px;border-top:1px solid #302d2d;border-bottom:1px solid #302d2d;padding:10px 0;pointer-events:none;max-width:100%;contain:content}
+.e99-mq-track{display:inline-flex;width:max-content}
+.e99-mq-item{display:inline-flex;align-items:center;gap:.5em;padding-right:.5em;font-family:var(--l-display);font-weight:900;font-stretch:125%;font-variation-settings:"wdth" 125;letter-spacing:-.03em;font-size:clamp(1.5rem,5vw,2.6rem);line-height:1;color:#f4f2f2}
+.e99-mq-item:nth-child(even){color:#a6a5a6}
+.e99-mq-box{width:.42em;height:.42em;background:#f50001;display:inline-block}
+@media (prefers-reduced-motion:no-preference){.e99-mq-track{animation:e99-mq 38s linear infinite}@keyframes e99-mq{to{transform:translateX(-50%)}}}
+/* barra de progresso e grão */
+#e99-progress{position:fixed;left:0;top:0;right:0;height:3px;z-index:2147483000;pointer-events:none}
+#e99-progress span{display:block;height:100%;background:linear-gradient(90deg,#d10201,#fa292b);transform-origin:0 50%;transform:scaleX(0)}
+#e99-grain{position:fixed;inset:0;z-index:2147482990;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:220px 220px}
+body.e99-locked #e99-grain,body.e99-locked #e99-progress{display:none}
+@media print{#e99-grain,#e99-progress,.e99-stage,.e99-marquee{display:none!important}}
+/* revelação com escalonamento nos cartões e listas: só desloca, o conteúdo já começa visível (v171) */
+@media (prefers-reduced-motion:no-preference){
+  :root body.dark #view :is(.cards,.stats,.plan-list,.nf-list,ul,ol)>:is(.card,.stat,.plan-card,.pn-card,li){animation:e99-rise .7s cubic-bezier(.22,1,.36,1) both}
+  :root body.dark #view :is(.cards,.stats,.plan-list,.nf-list,ul,ol)>:nth-child(2){animation-delay:.05s}
+  :root body.dark #view :is(.cards,.stats,.plan-list,.nf-list,ul,ol)>:nth-child(3){animation-delay:.1s}
+  :root body.dark #view :is(.cards,.stats,.plan-list,.nf-list,ul,ol)>:nth-child(4){animation-delay:.15s}
+  :root body.dark #view :is(.cards,.stats,.plan-list,.nf-list,ul,ol)>:nth-child(n+5){animation-delay:.2s}
+  @keyframes e99-rise{from{transform:translateY(14px)}to{transform:none}}
+}
+/* cursor do PC: o anel/luz da v161/v178 (um só) com o visual da landing */
+#mfx-ring i{border:1.5px solid rgba(244,242,242,.55)!important;background:transparent!important}
+#mfx-ring i::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fa292b}
+#mfx-ring.big i{background:rgba(244,242,242,.1)!important;border-color:#f4f2f2!important}
+#mfx-glow{background:radial-gradient(circle,rgba(245,0,1,.16),rgba(245,0,1,0) 62%)!important}
+/* setas dos botões ao passar o mouse */
+.e99-landing-link .e99-arrow{display:inline-block;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.e99-landing-link:hover .e99-arrow{transform:translate(3px,-3px)}
+:root:root:root body.dark :is(.layout,dialog,#auth-screen) :is(button.primary,.btn.primary){transition:box-shadow .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){:root:root:root body.dark :is(.layout,dialog,#auth-screen) :is(button.primary,.btn.primary):hover:not(:disabled){transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.e99-laser,.e99-mq-track{animation:none!important}.e99-stage-poster{transition:none}}
+}

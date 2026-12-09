@@ -1,6 +1,6 @@
 /* Estoque 99 · service worker: abre sem internet e permite instalar como app. */
 const CACHE_PREFIX = 'estoque99-';
-const CACHE = 'estoque99-v184';
+const CACHE = 'estoque99-v185';
 const VERSION = (CACHE.match(/-v(\d+)$/) || [])[1] || '';
 /* v135: blocos do app (antes inline no index.html). A versão vai no endereço (?v=) para nunca misturar HTML novo com JS velho.
    Arquivo novo em app/ = acrescentar aqui e no index.html. */
@@ -174,6 +174,8 @@ const APP_FILES = [
   'app/js/v180-chave.js',
   'app/css/v182-bloqueio.css',
   'app/js/v182-bloqueio.js',
+  'app/css/v185-landing.css',
+  'app/js/v185-landing.js',
   'app/js/v181-temp.js',
   'app/css/v179-fat.css',
   'app/js/v175-voltar.js',
@@ -208,7 +210,17 @@ const CORE = [
   './vendor/fonts/inter-latin.woff2',
   './vendor/fonts/inter-latin-ext.woff2',
   './vendor/fonts/space-grotesk-latin.woff2',
-  './vendor/fonts/space-grotesk-latin-ext.woff2'
+  './vendor/fonts/space-grotesk-latin-ext.woff2',
+  /* v185: fontes da landing (Archivo títulos, Inter texto) */
+  './vendor/fonts/archivo-latin.woff2',
+  './vendor/fonts/archivo-latin-ext.woff2',
+  './vendor/fonts/inter-v185-latin.woff2',
+  './vendor/fonts/inter-v185-latin-ext.woff2',
+  /* v185: logo 3D (three.js local, MIT) e pôster estático */
+  './app/js/v185-3d.mjs',
+  './app/vendor/three/three.module.min.js',
+  './app/vendor/three/three.core.min.js',
+  './app/img/logo-3d.webp'
 ].concat(APP_FILES.map((f) => './' + f + '?v=' + VERSION));
 
 self.addEventListener('install', (event) => {
@@ -263,6 +275,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/sw.js') || request.cache === 'no-store') return;
+  /* v185: a landing (landing/) fica fora do cache do app: vai direto à rede */
+  if (url.pathname.indexOf('/landing/') !== -1) return;
 
   const robot = url.pathname.endsWith('/robo.html');
   const legal = url.pathname.match(/\/(privacidade|termos)\.html$/);
