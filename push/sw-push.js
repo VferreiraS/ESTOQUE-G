@@ -6,7 +6,7 @@ self.addEventListener('push', e => {
   const body = ok[d.tipo] || 'Novidade no StoK';
   e.waitUntil(self.registration.showNotification('StoK', {
     body, tag: 'stok-' + (d.tipo || 'aviso'), renotify: true,
-    icon: 'icons/icon-192-v188.png', badge: 'icons/icon-192-v188.png', data: { tipo: d.tipo },
+    icon: 'icons/icon-192-v192.png', badge: 'icons/icon-192-v192.png', data: { tipo: d.tipo },
   }));
 });
 self.addEventListener('notificationclick', e => {

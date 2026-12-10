@@ -9,7 +9,7 @@
    e toca o som de abertura uma vez). Enquanto isso o resto da página fica inerte e as janelas (showModal) esperam.
    v188: o S final é o logo novo pedido pelo dono (prateleiras com cortes de corredor), tirado do caminho S_PATH (não da fonte).
    Falha segura: erro ao montar a abertura = ela sai. Testes antigos (localhost) usam e99-test-autointro=1: some sozinha. */
-var S_PATH='M24 14h58l-6 13H36v12H24zM24 14h12v38H24zM24 42h52l6 13H30zM64 42h12v44H64zM18 73h58l-6 13H24z';
+var S_PATH='M15 12.5H85V27.5H35V37.5H85V47.5H15zM15 52.5H85V87.5H15V72.5H65V62.5H15z';
 var RED=[255,42,31],DUR=2.1,END=2800,END_R=950;
 var active=null,removeTimer=0,anim=null,held=false,inerted=[],mo=null,waitDlg=[],nativeSM=null,keyH=null,watch=0;
 function off(){return false}

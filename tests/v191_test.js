@@ -3,7 +3,7 @@
    cadeado do "Bloquear" vira SVG de 16 px, logo vigente mantido, sem rolagem lateral, 0 erro. */
 const L=require('./lib.js');const {ok}=L;const fs=require('fs');const BASE=process.env.BASE||'http://localhost:8000';
 (async()=>{const b=await L.chromium.launch();const errs=[];
- const sw=fs.readFileSync(__dirname+'/../sw.js','utf8');ok(/estoque99-v191/.test(sw)&&/app\/css\/v191-pro\.css/.test(sw)&&/app\/js\/v191-icones\.js/.test(sw),'sw v191 com a camada e os ícones no pré-cache');
+ const sw=fs.readFileSync(__dirname+'/../sw.js','utf8');ok(/estoque99-v19[1-9]/.test(sw)&&/app\/css\/v191-pro\.css/.test(sw)&&/app\/js\/v191-icones\.js/.test(sw),'sw v191 com a camada e os ícones no pré-cache');
  for(const [w,h,mob] of [[390,844,true],[1440,900,false]]){
   const ctx=await b.newContext({viewport:{width:w,height:h},isMobile:mob,hasTouch:mob});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
   await p.goto(BASE+'/index.html');await p.waitForTimeout(2500);await L.signup(p,'v191'+Date.now().toString(36));

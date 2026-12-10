@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 191 (`meta estoque99-version` + `CACHE` `estoque99-v191` no `sw.js` + `?v=191` nos arquivos `app/`), publicada em 10/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 192 (`meta estoque99-version` + `CACHE` `estoque99-v192` no `sw.js` + `?v=192` nos arquivos `app/`), publicada em 10/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v191 | **Interior premium** (pedido do dono: "interior muito amador"): camada `app/css/v191-pro.css` (na camada p164, depois da v185) com escala 4/8 px, cartões únicos (raio 20, sem sombra), botões 44 px raio 12 (principal em pílula com brilho contido), campos/listas/tabelas/estados vazios/modais/menu do PC alinhados; palco do logo no Início menor; `app/js/v191-icones.js` troca emoji de botão (🔒 etc.) por ícones de linha SVG. **3 opções de logo** em `docs/logos/v191/` (opcao-a/b/c + marca-*) — **não aplicadas**, aguardam escolha do dono (o logo vigente continua). Teste `v191_test`. |
+| v192 | **Logo opção A valendo** (escolha do dono): S de duas caixas empilhadas, preto sobre quadrado vermelho (`docs/logos/v191/opcao-a.svg`; marca `marca-a.svg` com "StoK" em contornos, sem depender de fonte). `icons/stok.svg`, PNGs `-v192` (192, 512, maskable, apple-touch, favicon) e os PNGs sem sufixo; menu/tela de entrar/bloqueio do PC (SVG base64), S da abertura e dos blocos (`S_PATH` em intro/v114/v123/seasons), `app/img/stok-logo.png`/`inicio-s.png`, notificações e banner WhatsApp/Outlook/impressão. Landing: marca nova em `brand/`, 3D extrudado com o S novo (duas peças), pôster = SVG 2D. Testes `v188_test`/`v123`/`v144_msg`/`v159_logo` com `-v192`. iPhone: readicionar o atalho para ver o ícone novo. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -76,7 +76,8 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - v172: Início voltou ao visual da v169 no iPhone (aparece inteiro e responde ao toque); a arte da v170 só volta depois de testada no iPhone.
 - v173: topo do iPhone com logo, StoK / ESTOQUE 99, busca, sino e perfil sem nada por cima de nada.
 - v174: app todo preto e vermelho no iPhone e no PC (todas as telas e o chat); dizer onde ainda aparece outra cor ou texto difícil de ler.
-- v191: interior novo no iPhone real e no PC da loja (cartões, botões, listas, chat); dono escolher logo A, B ou C (`docs/logos/v191/`).
+- v192: logo opção A no ícone da tela inicial do iPhone (readicionar o atalho), na aba do PC, menu, entrar, bloqueio e abertura.
+- v191: interior novo no iPhone real e no PC da loja (cartões, botões, listas, chat).
 - v190: visual da landing (sem logo 3D) fluido no iPhone real (Safari e app da tela inicial) e no PC da loja; "Conheça o StoK" abre a landing e "Abrir o StoK" volta ao app; offline o app abre normal.
 - v182: bloqueio no PC da loja: Ctrl+L, sem uso 5 min, minimizar > 30 s; Windows Hello no PC real; confirmar que por AnyDesk/RDP o Hello não abre.
 - v181: chat temporário no iPhone/PC reais (aviso, relógio, mensagem some 48 h depois de lida por todos); **deploy das regras** `firebase deploy --only firestore:rules` para quem não é autor apagar na nuvem.
@@ -105,7 +106,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - Selos: removidos na v122. **Perfil voltou na v127 sem selos** (foto/nome no chat e na Equipe, "Ver perfil").
 - **Contas só pelo gestor (v127):** ninguém cria conta pela tela de entrar; o gestor cria e manda um link de acesso de uso único.
 - **Auxiliar (v127):** cria NFs e planos, edita os que criou, usa o chat e o perfil; não exclui nada.
-- **Regra permanente de design:** em qualquer mudança de design, preservar o **logo vigente** (desde a v188/v189: logo novo do dono, `icons/stok.svg`; antes v159 opção 1, "Prateleira" — S de prateleiras com caixas; menu, tela de entrar, ícones e S da abertura). Só o dono troca o logo (exceção dele na v158/v159, via `scripts/aplicar-logo.mjs`).
+- **Regra permanente de design:** em qualquer mudança de design, preservar o **logo vigente** (desde a v192: **opção A** — S de duas caixas empilhadas, preto sobre quadrado vermelho, `icons/stok.svg` / `docs/logos/v191/opcao-a.svg` + `marca-a.svg`; v188/v189: S de prateleiras com cortes; antes v159 opção 1, "Prateleira" — S de prateleiras com caixas; menu, tela de entrar, ícones e S da abertura). Só o dono troca o logo (exceção dele na v158/v159, via `scripts/aplicar-logo.mjs`).
 - Quer o app com aparência profissional de empresa global; tokens `--p-*` em `app/css/v164-pro.css` (guia em `docs/design-referencias.md`), cores em `app/css/v165-cores.css` (guia em `docs/paleta.md`).
 - Nome do app: **StoK** (S e K maiúsculos). Não usar "Lojas G" em nenhum texto do app (desde a v166); chaves `lojasg.estoque99.*` e o e-mail @lojasg.com.br continuam (são técnicos).
 - Quer que **qualquer mudança** seja comunicada ao Claude **automaticamente** via este arquivo.

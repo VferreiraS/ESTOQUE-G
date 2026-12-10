@@ -2,7 +2,7 @@
    390×844: fontes Archivo/Inter da landing, tokens (#000, botão em pílula com degradê), sem rolagem lateral; efeitos sem bloquear toque. */
 const L=require('./lib.js');const {ok}=L;const fs=require('fs');const BASE=process.env.BASE||'http://localhost:8000';
 (async()=>{const b=await L.chromium.launch();const errs=[];
- const sw=fs.readFileSync(__dirname+'/../sw.js','utf8');ok(/estoque99-v191/.test(sw)&&!/['"]\.?\/?landing\//.test(sw.split('self.addEventListener')[0]),'sw v191 e landing fora do pré-cache');
+ const sw=fs.readFileSync(__dirname+'/../sw.js','utf8');ok(/estoque99-v19[1-9]/.test(sw)&&!/['"]\.?\/?landing\//.test(sw.split('self.addEventListener')[0]),'sw v191 e landing fora do pré-cache');
  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
  await p.goto(BASE+'/index.html');await p.waitForTimeout(2500);
  const a=await p.evaluate(()=>{const l=document.querySelector('#auth-screen .e99-landing-link');return l&&{href:l.getAttribute('href'),t:l.textContent,h:l.getBoundingClientRect().height,tg:l.target}});

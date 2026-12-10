@@ -5,16 +5,10 @@
    v123: aparelho Apple usa a fonte do sistema (SF); logo = ícone squircle de vidro com o S nas cores do tema (ícone original, não é o da Apple). */
 var D=document,H=D.documentElement;
 try{var ua=navigator.userAgent||'',pf=navigator.platform||'';if(/iPhone|iPad|iPod|Macintosh|Mac OS X/.test(ua)||/^Mac|iPhone|iPad/.test(pf))H.classList.add('e99-apple')}catch(e){}
-var S='M24 14h58l-6 13H36v12H24zM24 14h12v38H24zM24 42h52l6 13H30zM64 42h12v44H64zM18 73h58l-6 13H24z';
+var S='M15 12.5H85V27.5H35V37.5H85V47.5H15zM15 52.5H85V87.5H15V72.5H65V62.5H15z';
 function tok(n,d){var v='';try{v=getComputedStyle(D.body||H).getPropertyValue(n).trim()}catch(e){}return /^#[0-9a-f]{3,8}$/i.test(v)?v:d}
-function svg(){var a=tok('--neon-hot','#F3DDF7'),b=tok('--neon','#C79BD0');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38343f"/><stop offset=".55" stop-color="#17151b"/><stop offset="1" stop-color="#070608"/></linearGradient>'
-   +'<radialGradient id="g" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="'+b+'" stop-opacity=".5"/><stop offset="1" stop-color="'+b+'" stop-opacity="0"/></radialGradient>'
-   +'<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'
-   +'<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient></defs>'
-   +'<rect width="100" height="100" rx="22.5" fill="url(#b)"/><rect width="100" height="100" rx="22.5" fill="url(#g)"/><ellipse cx="50" cy="4" rx="55" ry="29" fill="#fff" opacity=".07"/>'
-   +'<rect x=".5" y=".5" width="99" height="99" rx="22" fill="none" stroke="url(#r)"/>'
-   +'<g transform="translate(50 50) scale(.68) translate(-50 -50)"><path fill="url(#s)" d="'+S+'"/></g></svg>'}
+/* v192: logo vigente = opção A (S de duas caixas, preto sobre quadrado vermelho), igual a icons/stok.svg */
+function svg(){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#F50001"/><path fill="#000" fill-rule="evenodd" d="M10 9h28v14H10zM18 15v4h20v-4zM10 25h28v14H10zM10 29v4h20v-4z"/></svg>'}
 var last='';function uri(){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg())}
 function paint(){var u=uri();last=u;D.querySelectorAll('.logo img,img[data-e99-logo],img.entry-logo').forEach(function(im){if(im.getAttribute('src')!==u)im.setAttribute('src',u)})}
 window.e99LogoV123=function(){paint();return last};
