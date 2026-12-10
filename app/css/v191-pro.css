@@ -1,0 +1,88 @@
+/* v191 · interior premium (pedido do dono: "achei o interior muito amador").
+   Referências: Linear, Stripe Dashboard, Ajustes do iOS — calmo, denso, alinhado.
+   Escala de espaço 4/8 px, raios em 3 níveis (8 · 12 · 20 + pílula), tipo na escala da v164/v165
+   (títulos ficam nos tokens --p-*), ícones de linha (app/js/v191-icones.js troca emoji).
+   Mantém paleta e fontes da landing (v185/v190), o logo vigente, tema só escuro,
+   alvos de 44 px e todo o comportamento. Mesma camada p164 da v185 (o !important
+   em camada vence o de fora), seletores mais fortes. */
+@layer p164{
+:root:root:root:root:root,:root:root:root:root:root body.dark{
+  --v191-s1:4px;--v191-s2:8px;--v191-s3:12px;--v191-s4:16px;--v191-s5:24px;--v191-s6:32px;
+  --v191-r-sm:8px;--v191-r-md:12px;--v191-r-lg:20px;
+  --v191-line:#1f1c1c;--v191-line-2:#302d2d;--v191-card:#0a0909;--v191-hover:#141212;
+}
+/* tipo: corpo 15, apoio 13, legenda 12 */
+:root:root:root:root:root body.dark #view{font-size:15px;line-height:1.5}
+:root:root:root:root:root body.dark #view :is(.small,small,.muted,.subtitle){font-size:13px!important;line-height:1.45!important}
+:root:root:root:root:root body.dark :is(#view,dialog) .eyebrow{font-size:12px!important;letter-spacing:.12em!important}
+
+/* palco do logo no Início: menor, sem roubar a primeira tela */
+:root:root:root:root:root body.dark #view .e99-stage-wrap{margin:0 0 var(--v191-s2)!important}
+:root:root:root:root:root body.dark #view .e99-stage-home{height:88px!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+:root:root:root:root:root body.dark #view .e99-stage-home img{margin:0 auto!important;height:64px!important;width:auto!important;max-height:64px!important}
+:root:root:root:root:root body.dark #view .hero-home{padding:var(--v191-s4) 0!important;gap:var(--v191-s4)!important;min-height:0!important}
+:root:root:root:root:root body.dark #view .hero-home .toolbar{margin-top:var(--v191-s2)!important}
+:root:root:root:root:root body.dark #view .e99-marquee{margin:var(--v191-s2) 0 var(--v191-s4)!important;padding:var(--v191-s2) 0!important;font-size:13px!important;opacity:.8}
+
+/* cartões: superfície única, borda fina, sem sombra pesada, raio 16, respiro 16/24 */
+:root:root:root:root:root body.dark #view :is(.panel,.card,.stat,.ini-count,.vd-greet,.vd-ring):not(.chat-wrap):not([class*=cv-]),
+:root:root:root:root:root body.dark dialog :is(.panel,.card){
+  background:var(--v191-card)!important;border:1px solid var(--v191-line)!important;border-radius:var(--v191-r-lg)!important;
+  box-shadow:none!important;padding:var(--v191-s4)!important}
+@media (min-width:900px){
+  :root:root:root:root:root body.dark #view :is(.panel,.card,.vd-greet):not(.chat-wrap):not([class*=cv-]){padding:var(--v191-s5)!important}
+}
+:root:root:root:root:root body.dark #view :is(.stats,.grid,.cards,.vd-rings,.vd-home){gap:var(--v191-s3)!important}
+:root:root:root:root:root body.dark #view > * + *{margin-top:var(--v191-s4)}
+:root:root:root:root:root body.dark #view .stat strong{font-size:28px!important}
+:root:root:root:root:root body.dark #view .stat :is(span,small){font-size:13px!important}
+
+/* botões: altura 44, peso 600, raio 12; o principal segue em pílula com brilho contido */
+:root:root:root:root:root body.dark :is(#view,dialog,#auth-screen) button:not(.icon-btn):not([class*=e99-back]):not(.chip):not(.tab):not(.chat-head button){
+  min-height:44px;font-size:15px!important;font-weight:600!important;border-radius:var(--v191-r-md)!important;padding:0 var(--v191-s4)!important;letter-spacing:0!important}
+:root:root:root:root:root body.dark :is(#view,dialog,#auth-screen) button:is(.primary,.p165-main){border-radius:999px!important;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 14px rgba(245,0,1,.18)!important}
+:root:root:root:root:root body.dark :is(#view,dialog) button:not(.primary):not(.p165-main):not(.danger){
+  background:#121010!important;border:1px solid var(--v191-line-2)!important;box-shadow:none!important}
+:root:root:root:root:root body.dark :is(#view,dialog) button:not(.primary):not(.p165-main):not(.danger):hover{background:var(--v191-hover)!important}
+:root:root:root:root:root body.dark :is(#view,dialog) .toolbar{gap:var(--v191-s2)!important;flex-wrap:wrap}
+
+/* campos: 44, raio 12, borda calma, foco vermelho fino */
+:root:root:root:root:root body.dark :is(#view,dialog,#auth-screen) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
+  min-height:44px;border-radius:var(--v191-r-md)!important;border:1px solid var(--v191-line-2)!important;background:#070606!important;font-size:16px!important}
+:root:root:root:root:root body.dark :is(#view,dialog,#auth-screen) :is(input,select,textarea):focus-visible{outline:2px solid rgba(245,0,1,.55)!important;outline-offset:1px;border-color:#f50001!important}
+:root:root:root:root:root body.dark :is(#view,dialog) label{font-size:13px!important;font-weight:600!important;color:#c3c1c1!important}
+
+/* listas e tabelas: linhas densas alinhadas, números tabulares, cabeçalho discreto */
+:root:root:root:root:root body.dark #view :is(table){border-collapse:collapse!important;width:100%;font-variant-numeric:tabular-nums}
+:root:root:root:root:root body.dark #view :is(th){font-size:12px!important;font-weight:600!important;text-transform:uppercase;letter-spacing:.06em;color:#a6a5a6!important;text-align:left;padding:var(--v191-s2) var(--v191-s3)!important;border-bottom:1px solid var(--v191-line-2)!important;background:transparent!important}
+:root:root:root:root:root body.dark #view :is(td){padding:var(--v191-s3)!important;border-bottom:1px solid var(--v191-line)!important;vertical-align:middle}
+:root:root:root:root:root body.dark #view :is(td.num,.num,.vd-num,.pn-num){font-variant-numeric:tabular-nums}
+:root:root:root:root:root body.dark #view :is(ul,ol).list > li,:root:root:root:root:root body.dark #view .list-item{padding:var(--v191-s3) 0!important;border-bottom:1px solid var(--v191-line)!important}
+
+/* linhas de preferência estilo Ajustes: texto à esquerda, controle à direita, divisória fina */
+:root:root:root:root:root body.dark #view :is(.pref-row,.setting-row,.e178-pref){padding:var(--v191-s3) 0!important;gap:var(--v191-s4)!important;border-color:var(--v191-line)!important;align-items:center!important}
+:root:root:root:root:root body.dark #view :is(.pref-row,.setting-row,.e178-pref) button{min-width:112px}
+
+/* estados vazios: centralizados, calmos, com ícone de linha */
+:root:root:root:root:root body.dark #view :is(.empty,.pn-empty,.sx-empty,.cv-empty,.e99-empty){
+  text-align:center!important;color:#a6a5a6!important;font-size:14px!important;padding:var(--v191-s6) var(--v191-s4)!important;border:1px dashed var(--v191-line-2)!important;border-radius:var(--v191-r-lg)!important;background:transparent!important}
+:root:root:root:root:root body.dark #view :is(.empty,.pn-empty,.sx-empty,.e99-empty)::before{
+  content:"";display:block;width:28px;height:28px;margin:0 auto var(--v191-s3);opacity:.6;
+  background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z'/%3E%3Cpath d='M3 7.5 12 12l9-4.5M12 12v9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z'/%3E%3Cpath d='M3 7.5 12 12l9-4.5M12 12v9'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* topo e "Voltar": compactos, alinhados à grade */
+:root:root:root:root:root body.dark #e99-backbar{padding:var(--v191-s2) var(--v191-s4)!important;border-bottom:1px solid var(--v191-line)!important}
+:root:root:root:root:root body.dark :is(#e99-backbar,#view) button.e99-back{min-height:44px;padding:0 var(--v191-s3) 0 var(--v191-s2)!important;border-radius:var(--v191-r-md)!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:16px!important;font-weight:600!important}
+:root:root:root:root:root body.dark .topbar #storage{font-size:12px!important;color:#a6a5a6!important}
+:root:root:root:root:root body.dark .e191-ic{width:16px!important;height:16px!important;width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:6px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* modais: raio 16, cabeçalho e rodapé com respiro 24, sem brilho */
+:root:root:root:root:root body.dark dialog{border-radius:var(--v191-r-lg)!important;border:1px solid var(--v191-line-2)!important;box-shadow:0 24px 64px rgba(0,0,0,.6)!important;padding:var(--v191-s5)!important}
+:root:root:root:root:root body.dark dialog::backdrop{background:rgba(0,0,0,.72)!important}
+
+/* menu lateral (PC): itens de 44 px alinhados, ativo discreto */
+@media (min-width:900px){
+  :root:root:root:root:root body.dark #nav :is(button,a):not(.e99-landing-link){min-height:44px;border-radius:var(--v191-r-sm)!important;font-size:15px!important;font-weight:500!important;padding:0 var(--v191-s3)!important}
+  :root:root:root:root:root body.dark #nav :is(button,a)[aria-current=page],:root:root:root:root:root body.dark #nav :is(button,a).active{background:#1a0a0a!important;border:1px solid #3a1414!important;box-shadow:none!important;color:#f4f2f2!important}
+}
+}

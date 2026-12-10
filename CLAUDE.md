@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 190 (`meta estoque99-version` + `CACHE` `estoque99-v190` no `sw.js` + `?v=190` nos arquivos `app/`), publicada em 09/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 191 (`meta estoque99-version` + `CACHE` `estoque99-v191` no `sw.js` + `?v=191` nos arquivos `app/`), publicada em 10/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v190 | **Camada da landing publicada como v190** (trabalho local "v185 landing" mesclado sobre v185–v189 do dono). Landing em `landing/` (fora do pré-cache), link "Conheça o StoK" (`app/js/v185-landing.js`), camada `app/css/v185-landing.css` carregada **depois** da `v188-ui.css`: vence em cores (preto/vermelho da landing), fontes (Archivo/Inter) e botões em pílula, **nunca no logo**. Logo 3D "Prateleira" (`v185-3d.mjs`, three.js, `logo-3d.webp`) **desligado** porque não bate com o logo novo do dono (v188/v189): o palco mostra `icons/stok.svg`. Arquivos 3D ficam no repo, fora do pré-cache. Teste `v185_test`. |
+| v191 | **Interior premium** (pedido do dono: "interior muito amador"): camada `app/css/v191-pro.css` (na camada p164, depois da v185) com escala 4/8 px, cartões únicos (raio 20, sem sombra), botões 44 px raio 12 (principal em pílula com brilho contido), campos/listas/tabelas/estados vazios/modais/menu do PC alinhados; palco do logo no Início menor; `app/js/v191-icones.js` troca emoji de botão (🔒 etc.) por ícones de linha SVG. **3 opções de logo** em `docs/logos/v191/` (opcao-a/b/c + marca-*) — **não aplicadas**, aguardam escolha do dono (o logo vigente continua). Teste `v191_test`. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -76,6 +76,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 - v172: Início voltou ao visual da v169 no iPhone (aparece inteiro e responde ao toque); a arte da v170 só volta depois de testada no iPhone.
 - v173: topo do iPhone com logo, StoK / ESTOQUE 99, busca, sino e perfil sem nada por cima de nada.
 - v174: app todo preto e vermelho no iPhone e no PC (todas as telas e o chat); dizer onde ainda aparece outra cor ou texto difícil de ler.
+- v191: interior novo no iPhone real e no PC da loja (cartões, botões, listas, chat); dono escolher logo A, B ou C (`docs/logos/v191/`).
 - v190: visual da landing (sem logo 3D) fluido no iPhone real (Safari e app da tela inicial) e no PC da loja; "Conheça o StoK" abre a landing e "Abrir o StoK" volta ao app; offline o app abre normal.
 - v182: bloqueio no PC da loja: Ctrl+L, sem uso 5 min, minimizar > 30 s; Windows Hello no PC real; confirmar que por AnyDesk/RDP o Hello não abre.
 - v181: chat temporário no iPhone/PC reais (aviso, relógio, mensagem some 48 h depois de lida por todos); **deploy das regras** `firebase deploy --only firestore:rules` para quem não é autor apagar na nuvem.
