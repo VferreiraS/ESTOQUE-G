@@ -1,6 +1,6 @@
 /* Estoque 99 · service worker: abre sem internet e permite instalar como app. */
 const CACHE_PREFIX = 'estoque99-';
-const CACHE = 'estoque99-v192';
+const CACHE = 'estoque99-v193';
 const VERSION = (CACHE.match(/-v(\d+)$/) || [])[1] || '';
 /* v135: blocos do app (antes inline no index.html). A versão vai no endereço (?v=) para nunca misturar HTML novo com JS velho.
    Arquivo novo em app/ = acrescentar aqui e no index.html. */
@@ -187,6 +187,7 @@ const APP_FILES = [
   'app/js/v188-efeitos.js',
   'app/js/v175-voltar.js',
   'app/js/v175-diario.js',
+  'app/js/v193-push.js',
   'app/img/stok-logo.png',
   'app/img/inicio-s.png',
   'app/img/inicio-galpao-icone.png',
@@ -302,6 +303,21 @@ self.addEventListener('fetch', (event) => {
     if (response.ok) await cache.put(request, response.clone()).catch(() => {});
     return response;
   })());
+});
+
+/* v193: Web Push — aviso com o app fechado. O aviso só traz o tipo e, no máximo, o número da NF. */
+const PUSH_PAGES = ['nfs', 'chat', 'plans', 'home', 'alerts'];
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (_) { d = {}; }
+  const body = typeof d.b === 'string' && d.b ? d.b.slice(0, 120) : 'Novidade no StoK';
+  const page = PUSH_PAGES.includes(d.p) ? d.p : 'home';
+  const tag = typeof d.tag === 'string' && /^[a-z0-9-]{1,40}$/.test(d.tag) ? d.tag : 'stok-aviso';
+  event.waitUntil(self.registration.showNotification('StoK', {
+    body, tag, renotify: true,
+    icon: './icons/icon-192-v192.png', badge: './icons/icon-192-v192.png',
+    data: { page },
+  }));
 });
 
 self.addEventListener('notificationclick', (event) => {

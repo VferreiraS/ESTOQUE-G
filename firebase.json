@@ -17,6 +17,7 @@
       "docs/**",
       "scripts/**",
       "push/**",
+      "push-worker/**",
       "apps-script/**"
     ],
     "headers": [

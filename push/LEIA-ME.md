@@ -1,5 +1,7 @@
 # Avisos com o app fechado (Web Push) — para uma versão futura
 
+> **Obsoleto desde a v193:** use a pasta `push-worker/` (com login do Firebase e inscrições no Firestore).
+
 O que faz: manda "Nova nota fiscal", "Mensagem nova no chat" ou "Prazo vencendo" para o celular mesmo com o StoK fechado. Nenhum dado da nota sai do aparelho — só o tipo do aviso.
 
 ## 1. Conta grátis na Cloudflare

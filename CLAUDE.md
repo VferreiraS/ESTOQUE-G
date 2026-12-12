@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 192 (`meta estoque99-version` + `CACHE` `estoque99-v192` no `sw.js` + `?v=192` nos arquivos `app/`), publicada em 10/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 193 (`meta estoque99-version` + `CACHE` `estoque99-v193` no `sw.js` + `?v=193` nos arquivos `app/`), publicada em 12/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v192 | **Logo opção A valendo** (escolha do dono): S de duas caixas empilhadas, preto sobre quadrado vermelho (`docs/logos/v191/opcao-a.svg`; marca `marca-a.svg` com "StoK" em contornos, sem depender de fonte). `icons/stok.svg`, PNGs `-v192` (192, 512, maskable, apple-touch, favicon) e os PNGs sem sufixo; menu/tela de entrar/bloqueio do PC (SVG base64), S da abertura e dos blocos (`S_PATH` em intro/v114/v123/seasons), `app/img/stok-logo.png`/`inicio-s.png`, notificações e banner WhatsApp/Outlook/impressão. Landing: marca nova em `brand/`, 3D extrudado com o S novo (duas peças), pôster = SVG 2D. Testes `v188_test`/`v123`/`v144_msg`/`v159_logo` com `-v192`. iPhone: readicionar o atalho para ver o ícone novo. |
+| v193 | **Avisos com o app fechado (Web Push)**: Minha conta → "Avisos no iPhone" (Ligar só num toque; no iPhone só no app da Tela de Início, iOS 16.4+; Testar; Desligar). Inscrição em `push/{uid}` {subs ≤5, loja} (regras: dono grava, membros da loja leem). Envio pelo Worker grátis da Cloudflare em `push-worker/` (verifica o ID token do Firebase, lê `push/{uid}` pela REST com o token de quem envia; chave privada VAPID só no segredo do Cloudflare). Eventos: NF nova, NF em divergência, atividade do plano para a pessoa, chat da equipe/privado/grupo; o aviso leva só o tipo e o número da NF. `sw.js` com `push` + `notificationclick` (abre NFs/chat/planos). `app/js/v193-push.js` com `PUSH_URL=''` = desligado (falha calada) até o dono publicar o Worker (passos em `push-worker/README.md`) e **publicar as regras**. Testes `v193_test`, `push_worker_v193_test`. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -41,10 +41,11 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 9. **Não reintroduzir** — injeção de HTML pelo SW (`injectPatch` / `account-id-patch.js`); isso quebrou o app (SyntaxError).
 11. **Visual** — desde a v122 sem efeitos pesados (sem S de partículas, grade Tron, rastros, holograma, "Pausar animação", preferência Efeitos; música removida). Ficam vidro, cores do tema e transições simples; respeita "menos movimento" (exceto a abertura, v146).
 12. **Conferência / limpeza:** limpeza do IndexedDB `estoque99-conf` ainda não existe. Nova limpeza geral em todos os aparelhos = subir a época do `v126-reset-js` (`r127`). Não mexer nos stashes do git.
-14. **Ainda abertos:** campos de data/hora no formato do navegador; avisos só com o app aberto (sem Web Push). ("(s)" fora do DOM: notificação do sistema corrigida na v168.)
+14. **Ainda abertos:** campos de data/hora no formato do navegador. **Web Push (v193):** código pronto; falta o dono pôr no ar o Worker (`push-worker/README.md`: conta Cloudflare grátis, `wrangler secret put VAPID_PRIVATE`/`VAPID_PUBLIC`, `wrangler deploy`), colar o endereço em `PUSH_URL` (`app/js/v193-push.js`) e `firebase deploy --only firestore:rules`. Sem isso os avisos continuam só com o app aberto. ("(s)" fora do DOM: notificação do sistema corrigida na v168.)
 15. **Testes que oscilam (v168):** `v162_test` mede CPU do vigia com poucos ciclos (3,5–4,2 ms contra o limite 3,5 ms na máquina de teste; passou na suíte); `v137_test` só com carga. Não são bug do app; se o vigia ficar acima de 3,5 ms no iPhone real, decidir com o dono se o limite muda.
 
 **Conferir em aparelho real** (detalhes em `docs/HISTORICO.md`):
+- v193: depois do Worker no ar, ligar avisos no iPhone (app da Tela de Início) e no PC; Testar aviso com o app fechado; tocar no aviso abre a tela certa.
 - v140/v141: abertura (quadradinhos → S) fluida no iPhone; "Entrar" com som; teclado/VoiceOver só alcançam o botão.
 - v142: coletor Eyoyo real (iPhone por Bluetooth, PC por USB); sufixo Enter/Tab; intervalo < 60 ms (senão aumentar `KBD_GAP` no `conf.js`).
 - v143: etiqueta da demanda e cartão "Demandas do estoque" no iPhone (teclado, `<datalist>`).

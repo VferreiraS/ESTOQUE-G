@@ -1,0 +1,7 @@
+{
+  // Worker de avisos do StoK (Web Push). Segredos: VAPID_PUBLIC e VAPID_PRIVATE (wrangler secret put).
+  "name": "stok-push",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true
+}

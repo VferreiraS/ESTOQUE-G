@@ -49,6 +49,9 @@ rules_version = '2';
 //   - tipo: 's'|'raio'   - stkId: string (opcional, ID STK-… da conta)
 //   - login: string (opcional; logins separados por vírgula — campo antigo, sem uso)
 //
+// Coleção: push                Documento: {uid}   (v193)
+//   Inscrições de Web Push: subs [{e,p,a,at}] (até 5), loja (32 hex), at. Dono grava; membros da loja leem.
+//
 // Nenhum papel (role) gravado pelo cliente dá permissão nas regras.
 // ===============================================================
 
@@ -56,6 +59,24 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------- Funções de apoio ----------
+    // v193: documento push/{uid}
+    function isValidPushSub(x) {
+      return x is map && x.keys().hasOnly(['e', 'p', 'a', 'at']) && x.keys().hasAll(['e', 'p', 'a'])
+        && isStr(x.e, 12, 1000) && x.e.matches('^https://.*') && isStr(x.p, 80, 100) && isStr(x.a, 16, 30)
+        && (!('at' in x) || x.at is int);
+    }
+    function isValidPush(d) {
+      return d.keys().hasOnly(['subs', 'loja', 'at']) && d.keys().hasAll(['subs', 'loja'])
+        && d.subs is list && d.subs.size() <= 5
+        && (d.subs.size() < 1 || isValidPushSub(d.subs[0]))
+        && (d.subs.size() < 2 || isValidPushSub(d.subs[1]))
+        && (d.subs.size() < 3 || isValidPushSub(d.subs[2]))
+        && (d.subs.size() < 4 || isValidPushSub(d.subs[3]))
+        && (d.subs.size() < 5 || isValidPushSub(d.subs[4]))
+        && d.loja is string && d.loja.matches('^[0-9a-f]{32}$')
+        && (!('at' in d) || d.at is int);
+    }
+
     function isAuthenticated() {
       return request.auth != null;
     }
@@ -296,6 +317,17 @@ service cloud.firestore {
     match /cofre/{uid} {
       allow get: if isOwner(uid);
       allow create, update: if isOwner(uid) && isValidCofre(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // v193: inscrições de Web Push (avisos com o app fechado). Só o dono grava.
+    // Lê: o dono e quem é membro da mesma loja (o Worker lê com o token de quem envia o aviso).
+    // subs: até 5 aparelhos {e: endpoint https, p: chave p256dh, a: auth, at: int}. Sem conteúdo de notas nem mensagens.
+    match /push/{uid} {
+      allow get: if isOwner(uid)
+        || (isAuthenticated() && resource.data.loja is string
+            && exists(/databases/$(database)/documents/lojas/$(resource.data.loja)/membros/$(request.auth.uid)));
+      allow create, update: if isOwner(uid) && isValidPush(request.resource.data);
       allow delete: if isOwner(uid);
     }
 
