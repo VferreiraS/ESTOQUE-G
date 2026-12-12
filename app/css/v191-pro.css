@@ -85,4 +85,47 @@
   :root:root:root:root:root body.dark #nav :is(button,a):not(.e99-landing-link){min-height:44px;border-radius:var(--v191-r-sm)!important;font-size:15px!important;font-weight:500!important;padding:0 var(--v191-s3)!important}
   :root:root:root:root:root body.dark #nav :is(button,a)[aria-current=page],:root:root:root:root:root body.dark #nav :is(button,a).active{background:#1a0a0a!important;border:1px solid #3a1414!important;box-shadow:none!important;color:#f4f2f2!important}
 }
+
+/* v191b · telas que faltavam (Conferência, Corredores, Demandas, Administração, modais) */
+/* cabeçalho de tela: botão principal e "Mais ações" na mesma linha, mesma altura e raio */
+:root:root:root:root:root body.dark #view .hero-actions{display:flex!important;flex-wrap:wrap;align-items:center!important;gap:var(--v191-s2)!important;margin-top:var(--v191-s3)!important}
+:root:root:root:root:root body.dark #view .hero-actions > *{margin:0!important}
+:root:root:root:root:root body.dark #view .more-actions > summary{min-height:44px;display:flex!important;align-items:center;gap:var(--v191-s2);padding:0 var(--v191-s4)!important;border-radius:var(--v191-r-md)!important;background:#121010!important;border:1px solid var(--v191-line-2)!important;box-shadow:none!important;font-size:15px!important;font-weight:600!important}
+:root:root:root:root:root body.dark #view .hero-actions button:is(.primary,.p165-main){box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 2px 8px rgba(245,0,1,.16)!important}
+/* estado vazio: um só ícone (o desenho da tela), sem caixa dentro de caixa */
+:root:root:root:root:root body.dark #view .panel.e99-empty{background:transparent!important;border:0!important;padding:0!important}
+:root:root:root:root:root body.dark #view .panel.e99-empty::before,:root:root:root:root:root body.dark #view .empty:has(> svg,> img)::before{display:none!important}
+:root:root:root:root:root body.dark #view .empty .vd-art{width:96px!important;height:auto!important;margin:0 auto var(--v191-s3)!important;display:block}
+:root:root:root:root:root body.dark #view .empty :is(b,strong,h3){display:block;font-size:16px!important;margin-bottom:var(--v191-s1)}
+:root:root:root:root:root body.dark #view .empty button{margin-top:var(--v191-s4)!important}
+/* textos longos legíveis no PC */
+:root:root:root:root:root body.dark #view .panel :is(p,.small){max-width:72ch}
+/* Conferência: dois botões iguais (64 px, raio 12), texto de apoio logo abaixo */
+:root:root:root:root:root body.dark #view .conf-cta{gap:var(--v191-s2)!important}
+:root:root:root:root:root body.dark #view .conf-cta button.conf-go{min-height:56px!important;border-radius:var(--v191-r-md)!important;font-size:16px!important;letter-spacing:0!important;display:flex!important;align-items:center;justify-content:center;gap:var(--v191-s2)}
+:root:root:root:root:root body.dark #view .conf-cta button.conf-go svg{margin:0!important;width:20px;height:20px;flex:none}
+:root:root:root:root:root body.dark #view .conf-cta p{margin:var(--v191-s1) 0 0!important;color:#a6a5a6!important;font-size:13px!important}
+@media (min-width:900px){:root:root:root:root:root body.dark #view .conf-cta{grid-template-columns:1fr 1fr}:root:root:root:root:root body.dark #view .conf-cta > :not(button){grid-column:1/-1}}
+/* Demandas: lista alinhada, rótulo em cima, campo inteiro */
+:root:root:root:root:root body.dark #view .e99-dem-list{list-style:none;margin:0!important;padding:0!important;counter-reset:dem}
+:root:root:root:root:root body.dark #view .e99-dem-list > li{counter-increment:dem;display:grid;gap:var(--v191-s2);padding:var(--v191-s3) 0!important;border-bottom:1px solid var(--v191-line)!important}
+:root:root:root:root:root body.dark #view .e99-dem-list > li:last-child{border-bottom:0!important}
+:root:root:root:root:root body.dark #view .e99-dem-name{font-weight:600;font-size:15px}
+:root:root:root:root:root body.dark #view .e99-dem-name::before{content:counter(dem,decimal-leading-zero);display:inline-block;min-width:28px;color:#a6a5a6;font-variant-numeric:tabular-nums;font-weight:500}
+:root:root:root:root:root body.dark #view .e99-dem-field{display:grid!important;gap:var(--v191-s1)!important;margin:0!important}
+:root:root:root:root:root body.dark #view .e99-dem-field input{width:100%!important}
+/* Administração: linhas tipo Ajustes, nome à esquerda, ação à direita */
+:root:root:root:root:root body.dark #view .admin-list{display:grid;gap:0;margin:var(--v191-s3) 0!important;border:1px solid var(--v191-line)!important;border-radius:var(--v191-r-md)!important;overflow:hidden}
+:root:root:root:root:root body.dark #view .admin-account{display:flex!important;align-items:center!important;justify-content:space-between;gap:var(--v191-s3);padding:var(--v191-s3) var(--v191-s4)!important;border-bottom:1px solid var(--v191-line)!important;background:transparent!important;margin:0!important;border-radius:0!important}
+:root:root:root:root:root body.dark #view .admin-account:last-child{border-bottom:0!important}
+:root:root:root:root:root body.dark #view .admin-account b{font-size:15px}
+:root:root:root:root:root body.dark #view .admin-account button{flex:none}
+:root:root:root:root:root body.dark #view .panel h2{margin:0 0 var(--v191-s2)!important}
+:root:root:root:root:root body.dark #view .panel > :last-child{margin-bottom:0!important}
+/* modais: título, corpo e rodapé alinhados; botões do rodapé à direita no PC, inteiros no celular */
+:root:root:root:root:root body.dark dialog :is(h2,h3){margin:0 0 var(--v191-s3)!important;font-size:20px!important;line-height:1.25!important}
+:root:root:root:root:root body.dark dialog :is(.dialog-actions,.toolbar,menu,footer){display:flex;flex-wrap:wrap;gap:var(--v191-s2)!important;margin-top:var(--v191-s5)!important;padding:0!important}
+@media (min-width:900px){:root:root:root:root:root body.dark dialog :is(.dialog-actions,menu,footer){justify-content:flex-end}:root:root:root:root:root body.dark dialog{max-width:min(560px,calc(100vw - 48px))}}
+@media (max-width:899px){:root:root:root:root:root body.dark dialog :is(.dialog-actions,menu,footer) > button{flex:1 1 0}}
+:root:root:root:root:root body.dark #view fieldset,:root:root:root:root:root body.dark dialog fieldset{border:1px solid var(--v191-line)!important;border-radius:var(--v191-r-md)!important;padding:var(--v191-s4)!important;margin:var(--v191-s3) 0!important}
 }
