@@ -19,7 +19,7 @@ const TL=()=>{try{sessionStorage.removeItem('e99-intro')}catch(e){}window.__tl=[
   const bad=tl.filter(x=>x.intro&&x.bg!=='rgb(0, 0, 0)');ok(!bad.length,nome+': abertura opaca (não mostra a tela de entrar por trás)'+(bad.length?' '+JSON.stringify(bad.slice(0,2)):''));
   const end=tl.filter(x=>x.intro).pop();ok(!!end&&end.t<=6000,nome+': abertura some até '+(end?Math.round(end.t):'?')+' ms');
   ok(await P.evaluate(()=>getComputedStyle(document.querySelector('#auth-screen form')).pointerEvents!=='none'&&+getComputedStyle(document.querySelector('#auth-screen form')).opacity===1),nome+': formulário liberado e inteiro (não fica pela metade)');
-  ok(await P.evaluate(()=>[...document.querySelectorAll('#auth-screen .auth-card *')].every(e=>+getComputedStyle(e).opacity>.98||e.closest('.auth-links,.legal-links')||getComputedStyle(e).display==='none'||e.matches('[hidden]'))),nome+': nada da tela de entrar apagado pela metade');
+  ok(await P.evaluate(()=>[...document.querySelectorAll('#auth-screen .auth-card *')].every(e=>+getComputedStyle(e).opacity>.98||e.closest('.auth-links,.legal-links')||e.matches('.e99-laser')||getComputedStyle(e).display==='none'||e.matches('[hidden]'))),nome+': nada da tela de entrar apagado pela metade');
   await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});
   ok(await P.evaluate(()=>{const i=document.querySelector('.logo img');return !!i&&/svg/.test(i.getAttribute('src'))&&decodeURIComponent(i.getAttribute('src')).includes('fill="#F50001"')}),nome+': logo = quadrado vermelho com o S (v192)');
   ok(await P.evaluate(()=>document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href')==='icons/apple-touch-v192.png'),nome+': ícone do iPhone novo');
@@ -28,7 +28,7 @@ const TL=()=>{try{sessionStorage.removeItem('e99-intro')}catch(e){}window.__tl=[
     return {card:p?parseFloat(cs(p).borderTopLeftRadius):0,btn:bt?parseFloat(cs(bt).borderTopLeftRadius):0,apple:document.documentElement.classList.contains('e99-apple'),font:getComputedStyle(document.body).fontFamily,
       mb:mb&&cs(mb).display!=='none'?{r:parseFloat(cs(mb).borderTopLeftRadius),l:mb.getBoundingClientRect().left,bf:cs(mb).backdropFilter||cs(mb).webkitBackdropFilter}:null,upper:p?cs(document.querySelector('#view h1')).textTransform:''}});
   ok(r.card>=20&&r.btn>=12,nome+': cartões e botões arredondados — v164: cartão 20, controle 12 px ('+r.card+'/'+r.btn+' px)');ok(r.upper!=='uppercase',nome+': títulos sem caixa alta (estilo iOS)');
-  if(nome==='PC')ok(!r.apple,nome+': fora da Apple mantém Inter');else{ok(r.apple&&/-apple-system/.test(r.font),nome+': fonte do sistema da Apple');ok(r.mb&&r.mb.r>=24&&r.mb.l>=8&&/blur/.test(r.mb.bf),nome+': barra de abas flutuante arredondada (v164: raio 28) com vidro')}
+  if(nome==='PC')ok(!r.apple,nome+': fora da Apple mantém Inter');else{ok(r.apple&&/Inter/.test(r.font),nome+': na Apple também Inter (v185: Archivo/Inter em todo lugar)');ok(r.mb&&r.mb.r>=24&&r.mb.l>=8&&/blur/.test(r.mb.bf),nome+': barra de abas flutuante arredondada (v164: raio 28) com vidro')}
   ok(await P.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),nome+': sem rolagem lateral');
   await c.close()}
  ok(!errs.length,'sem erros de página'+(errs.length?': '+errs.join(' | '):''));

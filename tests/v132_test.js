@@ -92,6 +92,8 @@ const isoText=p=>p.evaluate(()=>{const out=[];const w=document.createTreeWalker(
  ok(await p.evaluate(()=>{const v=validate(JSON.parse(JSON.stringify(Object.assign({},state,{plans:state.plans.concat([{id:'zz',title:'X',date:iso(),rep:{d:9},repOf:'a b',activities:[{id:'q',title:'t',owner:'',notes:'',photos:[]}]}])}))));const z=v.plans.find(x=>x.id==='zz');return z&&!('rep' in z)&&!('repOf' in z)}),'validação descarta repetição inválida');
  /* (6) cartão de divergência leva para as notas filtradas */
  await p.evaluate(async()=>{const n=state.nfs.find(x=>x.number==='48213');n.status='Em divergência';n.notes='Falta 1 caixa';await save();go('home')});await p.waitForTimeout(300);
+ /* v179: a janela "E-mail para o faturamento" abre ao marcar Em divergência; fechar antes de tocar no cartão */
+ await p.evaluate(()=>{const d=document.getElementById('fat-dlg');if(d&&d.open)d.close()});
  await p.click('#view .stats>.stat:nth-child(4)');await p.waitForTimeout(400);
  ok(await p.evaluate(()=>page==='nfs'&&nfStatusFilter==='Em divergência'),'cartão "Divergências a resolver" abre as notas em divergência');
  /* (5) cabeçalho fixo e datas */

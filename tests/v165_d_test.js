@@ -7,7 +7,7 @@ const TOK=['--p-bg','--p-s1','--p-s2','--p-s3','--p-s4','--p-t1','--p-t2','--p-t
  '--p-ok','--p-warn','--p-danger','--p-info','--p-ok-soft','--p-danger-soft','--area-notas','--area-plano','--area-equipe','--area-chat','--area-painel','--area-corredores','--area-alertas',
  '--p-chart-1','--p-chart-5','--p-bubble-out','--p-bubble-in','--chat-name-1','--chat-name-8'];
 const PAGE=(TOK)=>{const cs=getComputedStyle(document.body);const g=n=>cs.getPropertyValue(n).trim();
-  const P=v=>{const m=String(v).match(/^#([0-9a-f]{6})$/i);if(m)return [0,2,4].map(i=>parseInt(m[1].substr(i,2),16)).concat(1);const r=String(v).match(/[\d.]+/g);return r?r.map(Number).concat(r.length<4?[1]:[]):null};
+  const P=v=>{v=String(v).replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i,'#$1$1$2$2$3$3');const m=String(v).match(/^#([0-9a-f]{6})$/i);if(m)return [0,2,4].map(i=>parseInt(m[1].substr(i,2),16)).concat(1);const r=String(v).match(/[\d.]+/g);return r?r.map(Number).concat(r.length<4?[1]:[]):null};
   const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},lum=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
   const over=(f,b)=>[0,1,2].map(i=>f[i]*f[3]+b[i]*(1-f[3]));const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
   const miss=TOK.filter(n=>!g(n));const c=n=>P(g(n));const bad=[];const chk=(name,f,b,min)=>{const fb=over(f,b);const x=cr(fb,b);if(x<min)bad.push(name+' '+x.toFixed(2))};
