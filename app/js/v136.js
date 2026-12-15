@@ -40,7 +40,7 @@ async function start(){var my=++gen;stopListen();var t=team();
   if(my!==gen)return;db=c.db;FS=firebase.firestore;uid=u.uid;ch=K.chan();loja=await e99Cloud.sid();if(my!==gen||!loja)return;
   connSt='entrando';status=syncOn?'entrando':'off';paint();
   try{await access(t)}catch(e){if(my!==gen)return;connSt='sem-acesso';status=syncOn?'sem-acesso':'off';lastErr=e&&e.code||'';paint();return}
-  if(my!==gen)return;connOk=true;connSt='ok';
+  if(my!==gen)return;connOk=true;connSt='ok';try{if(window.e99Cloud&&e99Cloud.after)e99Cloud.after(false)}catch(e){}/* v198: membros exige acesso provado; grava agora */
   try{var pq=await L().collection('papeis').get();papeis={};pq.forEach(function(d){papeis[d.id]=(d.data()||{}).role})}catch(e){}
   unsubP=L().collection('papeis').onSnapshot(function(q){papeis={};q.forEach(function(d){papeis[d.id]=(d.data()||{}).role});denied={};schedulePush(800)},function(){});
   confirmPapeis();
@@ -107,6 +107,7 @@ async function confirmPapeis(){if(!db||!isGestor())return;try{if(papeis[uid]!=='
 async function entradas(){var u=user();if(!authSession||team()||!u||!u.emailVerified||!u.email)return;var k=authSession.storeKey+'|'+u.uid;if(entChecked[k])return;entChecked[k]=1;
   try{var c=await e99Cloud.load(),d=await c.db.collection('entradas').doc(u.email.toLowerCase()).get();if(!d.exists||team())return;var x=d.data()||{};if(typeof x.code!=='string')return;
     await window.e99Team.join(x.code,String(authSession.payload.name||authSession.record.login).slice(0,40),{team:typeof x.team==='string'&&x.team?x.team.slice(0,40):'Equipe'});await window.e99Team.setSync(true,{replace:false});
+    try{await c.db.collection('entradas').doc(u.email.toLowerCase()).delete()}catch(e){}/* v198: código não fica guardado */
     notify('Você entrou na equipe da loja. Os dados da loja vão chegar sozinhos.');try{render()}catch(e){}}catch(e){entChecked[k]=0}}
 window.e99LojaAddMail=async function(ev){ev.preventDefault();var f=ev.target,em=String(f.elements.email.value||'').trim().toLowerCase(),t=team();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){notify('Digite um e-mail válido.');return}if(!db||!t||status==='sem-acesso'){notify('Ligue a nuvem (e-mail) desta conta para adicionar contas pelo e-mail.');return}

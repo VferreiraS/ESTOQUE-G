@@ -76,9 +76,9 @@ async function after(fresh,perm){var u=user();if(!u||!authSession)return;try{awa
   if(loja)try{if((await c.db.collection('encerradas').doc(loja).get()).exists&&window.e99Team){await window.e99Team.close();try{c.db.collection('equipes').doc(u.uid).delete().catch(function(){})}catch(x){}ls('lojasg.estoque99.team-saved:'+me.storeKey,'');notify('O gestor encerrou este chat. Peça um convite para a equipe nova.');loja=await sid()}}catch(x){}
   try{var ref=c.db.collection('usuarios').doc(u.uid),old=null;try{old=(await ref.get()).data()}catch(x){}
     await ref.set({email:u.email,login:me.record.login.slice(0,80),nome:nome(),role:role(),loja:loja,criado:old&&Number.isInteger(old.criado)?old.criado:now,visto:now,verificado:!!u.emailVerified})}catch(x){try{console.warn('Stok nuvem usuarios:',x.code||x)}catch(y){}}
-  if(loja&&(fresh||now-lastVisto>30*60000)){lastVisto=now;try{var mref=c.db.collection('lojas').doc(loja).collection('membros').doc(u.uid),mo=null;try{mo=(await mref.get()).data()}catch(x){}
+  if(loja&&(fresh||now-lastVisto>30*60000)){try{var mref=c.db.collection('lojas').doc(loja).collection('membros').doc(u.uid),mo=null;try{mo=(await mref.get()).data()}catch(x){}
     var inv=ls('lojasg.estoque99.invite-id:'+me.storeKey)||'';var m={login:me.record.login.slice(0,80),nome:nome(),role:role(),criado:mo&&Number.isInteger(mo.criado)?mo.criado:now,visto:now,verificado:!!u.emailVerified};if(inv)m.inviteId=inv.slice(0,40);
-    await mref.set(m)}catch(x){try{console.warn('Stok nuvem membros:',x.code||x)}catch(y){}}}
+    await mref.set(m);lastVisto=now}catch(x){try{console.warn('Stok nuvem membros:',x.code||x)}catch(y){}}}
   try{var tq=window.e99Team&&window.e99Team.get();if(tq&&tq.code){var sig=tq.code+'|'+tq.name+'|'+tq.team+'|'+tq.owner;if(ls('lojasg.estoque99.team-saved:'+me.storeKey)!==sig){await c.db.collection('equipes').doc(u.uid).set({code:String(tq.code).slice(0,20),name:String(tq.name||'').slice(0,40),team:String(tq.team||'Equipe').slice(0,80),owner:!!tq.owner,sync:!!tq.sync,at:now});ls('lojasg.estoque99.team-saved:'+me.storeKey,sig)}}}catch(x){}
   listen(loja);if(window.e99ProfileCloud)try{window.e99ProfileCloud()}catch(x){}
   var tm=null;try{tm=window.e99Team&&window.e99Team.get()}catch(x){}if(role()==='gestor'||(tm&&tm.owner))daily(loja).catch(function(){});

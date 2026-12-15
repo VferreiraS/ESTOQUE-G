@@ -28,4 +28,4 @@ Tema escuro (preto e vermelho).
 
 © 2026 StoK · Estoque 99. Todos os direitos reservados.
 
-<!-- v197 checkout -->
+<!-- v198 checkout em breve + regras -->

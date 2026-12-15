@@ -265,8 +265,12 @@ service cloud.firestore {
       return isAuthenticated() && exists(/databases/$(database)/documents/verificados/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/verificados/$(request.auth.uid)).data.tipo == 's';
     }
+    function revogado(loja, uid) {
+      return exists(/databases/$(database)/documents/lojas/$(loja)/revogados/$(uid));
+    }
     function temAcesso(loja) {
-      return isAuthenticated() && exists(/databases/$(database)/documents/lojas/$(loja)/acesso/$(request.auth.uid));
+      return isAuthenticated() && !revogado(loja, request.auth.uid) &&
+        exists(/databases/$(database)/documents/lojas/$(loja)/acesso/$(request.auth.uid));
     }
     // v196: nível é POR LOJA (papel em papeis/{uid}); 'verificado' global não dá nível em loja alheia.
     function papelLoja(loja) {
@@ -353,7 +357,9 @@ service cloud.firestore {
     // mesmo sem login na nuvem (só tem uid → tipo/login; nada sensível).
     //   verificados/{uid}: tipo 's'|'raio', stkId (opcional), login (opcional, logins separados por vírgula)
     match /verificados/{uid} {
-      allow read: if true;
+      // v198: sem listagem pública; só consulta individual autenticada (o app tem a lista local de reserva).
+      allow get: if isAuthenticated();
+      allow list: if isRobot();
       allow write: if false;
     }
 
@@ -376,16 +382,16 @@ service cloud.firestore {
       match /perfis/{uid} {
         // v196: fecha leitura lateral — só equipe com acesso (ou o próprio perfil, antes da prova).
         allow read: if isLojaId(loja) && (temAcesso(loja) || isOwner(uid));
-        allow create, update: if isOwner(uid) && isLojaId(loja) && isValidPerfil(request.resource.data);
-        allow delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isLojaId(loja) && temAcesso(loja) && isValidPerfil(request.resource.data);
+        allow delete: if isOwner(uid) || souGestorLoja(loja);
       }
 
       match /membros/{uid} {
         allow read: if isLojaId(loja) && (temAcesso(loja) || isOwner(uid));
-        allow create, update: if isOwner(uid) && isLojaId(loja) && isValidMembro(request.resource.data) &&
+        allow create, update: if isOwner(uid) && isLojaId(loja) && temAcesso(loja) && isValidMembro(request.resource.data) &&
           (request.method == 'create' || request.resource.data.criado == resource.data.criado) &&
           gestorOk(uid);
-        allow delete: if isOwner(uid);
+        allow delete: if isOwner(uid) || souGestorLoja(loja);
         // v135: o dono da loja (lojas/{loja}.owner) cria e apaga membros; 'gestor' só com verificados 's'.
         allow create: if isLojaDono(loja) && isLojaId(loja) && isValidMembroDono(request.resource.data) && gestorOk(uid);
         allow delete: if isLojaDono(loja);
@@ -396,20 +402,32 @@ service cloud.firestore {
         allow get: if isOwner(uid);
         allow create: if isLojaId(loja) && uid == '_raiz' && isVerif() &&
           request.resource.data.keys().hasOnly(['prova']) && isStr(request.resource.data.prova, 16, 200);
-        allow create: if isLojaId(loja) && uid != '_raiz' && isOwner(uid) &&
+        allow create: if isLojaId(loja) && uid != '_raiz' && isOwner(uid) && !revogado(loja, uid) &&
           request.resource.data.keys().hasOnly(['prova']) &&
           exists(/databases/$(database)/documents/lojas/$(loja)/acesso/_raiz) &&
           request.resource.data.prova == get(/databases/$(database)/documents/lojas/$(loja)/acesso/_raiz).data.prova;
+        // v198: revogação — gestor da loja apaga o acesso de outro (nunca o _raiz); a própria pessoa pode sair.
+        allow delete: if uid != '_raiz' && (isOwner(uid) || souGestorLoja(loja) || isLojaDono(loja));
+      }
+
+      // v198: lista de revogados. Quem está aqui não recria acesso mesmo sabendo o código da equipe.
+      match /revogados/{uid} {
+        allow read: if temAcesso(loja) || isOwner(uid);
+        allow create, update: if isLojaId(loja) && uid != request.auth.uid &&
+          (souGestorLoja(loja) || isLojaDono(loja)) &&
+          request.resource.data.keys().hasOnly(['por', 'at']) &&
+          request.resource.data.por == request.auth.uid && request.resource.data.at is int;
+        allow delete: if souGestorLoja(loja) || isLojaDono(loja);
       }
 
       // v136: papel na nuvem. Sem documento = nível auxiliar. Só gestor verificado (com acesso) grava.
       match /papeis/{uid} {
         allow read: if temAcesso(loja);
-        allow create, update: if isLojaId(loja) && temAcesso(loja) && (isVerif() || souGestorLoja(loja)) &&
+        allow create, update: if isLojaId(loja) && temAcesso(loja) && souGestorLoja(loja) &&
           request.resource.data.keys().hasOnly(['role', 'at']) && request.resource.data.role in ['auxiliar', 'estoque', 'gestor'] &&
           (!('at' in request.resource.data) || request.resource.data.at is int) &&
           (request.resource.data.role != 'gestor' || isVerif() || souGestorLoja(loja));
-        allow delete: if temAcesso(loja) && (isVerif() || souGestorLoja(loja));
+        allow delete: if souGestorLoja(loja);
       }
 
       // v136: dados da loja (blob cifrado). Nunca apagar (exclusão = del:true). Auxiliar: só nfs/plans/confs, sem del, só o que criou.
@@ -454,7 +472,11 @@ service cloud.firestore {
         (!('team' in request.resource.data) || isStr(request.resource.data.team, 0, 80)) &&
         isLojaId(request.resource.data.loja) && request.resource.data.at is int &&
         exists(/databases/$(database)/documents/lojas/$(request.resource.data.loja)/acesso/$(request.auth.uid));
-      allow delete: if isVerif();
+      // v198: quem recebeu apaga a própria entrada depois de entrar (o código não fica guardado);
+      // gestor só apaga entrada da loja a que tem acesso.
+      allow delete: if (isAuthenticated() && request.auth.token.email_verified == true &&
+          request.auth.token.email.lower() == email) ||
+        (isVerif() && exists(/databases/$(database)/documents/lojas/$(resource.data.loja)/acesso/$(request.auth.uid)));
     }
 
     // Chat: digitando, lidos, reações e mensagem fixada (equipe lê; cada um grava o seu).
@@ -476,8 +498,8 @@ service cloud.firestore {
     }
     match /lojas/{loja}/fixada/{doc} {
       allow read: if isLojaId(loja) && temAcesso(loja);
-      allow create, update: if isLojaId(loja) && temAcesso(loja) && doc == 'atual' && isValidFixada(request.resource.data);
-      allow delete: if isLojaId(loja) && temAcesso(loja) && doc == 'atual';
+      allow create, update: if isLojaId(loja) && temAcesso(loja) && !nivelAux(loja) && doc == 'atual' && isValidFixada(request.resource.data);
+      allow delete: if isLojaId(loja) && temAcesso(loja) && !nivelAux(loja) && doc == 'atual';
     }
 
     // Erros vistos nos aparelhos da equipe (para o robô diário achar e corrigir).

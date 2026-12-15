@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
-<title>Assinar o StoK · Estoque 99</title>
-<meta name="description" content="Plano mensal do StoK por loja: conferência por câmera, plano do dia, corredores, equipe e chat. Funciona sem internet.">
+<title>Assinatura do StoK · Em breve</title>
+<meta name="description" content="Assinatura do StoK por loja, em breve: conferência por câmera, plano do dia, corredores, equipe e chat. Funciona sem internet.">
 <link rel="icon" href="brand/opcao-a.svg" type="image/svg+xml">
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#090808;--card-2:#0f0d0d;--line:#302d2d;--red:#f50001;--red-2:#fa292b;--btn-a:#fa191a;--btn-b:#d10201;--ink:#f4f2f2;--gray:#a6a5a6;--gray-2:#c3c1c1;--gutter:max(5vw,16px,env(safe-area-inset-left,0px));--header-h:52px}
@@ -31,31 +31,13 @@ h1{font-size:clamp(2.6rem,7vw,5rem);line-height:1.02;letter-spacing:-.03em;margi
 .card h2{margin:0 0 6px;font-size:1.5rem;letter-spacing:-.02em}
 .price{font-size:2.4rem;font-weight:900;letter-spacing:-.03em;margin:14px 0 2px}
 .price small{font-size:1rem;color:var(--gray);font-weight:600}
-.pending{color:var(--red-2);font-weight:700}
 ul.inclui{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px;color:var(--gray-2)}
 ul.inclui li::before{content:"✓ ";color:var(--red-2);font-weight:900}
 .logo3d{display:block;width:min(320px,70vw);margin:8px auto 0;filter:drop-shadow(0 24px 60px rgba(245,0,1,.35))}
-label{display:block;font-weight:700;margin:18px 0 6px}
-input{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:16px}
-input::placeholder{color:#7d7a7a}
-.pay{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
-.pay label{margin:0}
-.pay input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-.pay span{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid var(--line);border-radius:999px;font-weight:800;cursor:pointer;background:var(--card-2)}
-.pay input:checked+span{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red),0 10px 30px -12px rgba(245,0,1,.75)}
-.pay input:focus-visible+span{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px var(--red)}
-.resumo{border-top:1px solid var(--line);margin-top:24px;padding-top:18px;display:grid;gap:8px;color:var(--gray-2)}
-.resumo .row{display:flex;justify-content:space-between;gap:16px}
-.resumo .total{color:var(--ink);font-weight:900;font-size:1.15rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border-radius:999px;font-size:17px;font-weight:800;letter-spacing:.005em;text-decoration:none;border:0;cursor:pointer;width:100%}
 .btn-primary{color:#fff;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));text-shadow:0 1px rgba(0,0,0,.25);box-shadow:inset 0 1px rgba(255,255,255,.22),0 10px 30px -12px rgba(245,0,1,.75);margin-top:22px}
 .btn-ghost{color:var(--ink);border:1px solid var(--line);background:rgba(9,8,8,.55);margin-top:12px}
 .note{color:var(--gray);font-size:.95rem;margin-top:14px}
-.estado{display:none;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 24px;background:var(--card-2)}
-.estado.on{display:block}
-.estado strong{display:block;font-size:1.15rem}
-.estado p{margin:4px 0 0;color:var(--gray-2)}
-.estado[data-e="pago"]{border-color:#1f7a3d}.estado[data-e="recusado"]{border-color:var(--red)}
 .marquee{white-space:nowrap;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin-top:24px}
 .marquee-track{display:inline-flex;width:max-content;animation:38s linear infinite marquee}
 .marquee-item{display:inline-flex;align-items:center;gap:.45em;padding-right:.45em;font-size:clamp(2.4rem,6vw,4.5rem);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1}
@@ -77,57 +59,31 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 </header>
 
 <main id="conteudo">
-  <p class="eyebrow">Assinatura por loja</p>
-  <h1>O estoque da loja,<br>sem papel e sem internet.</h1>
-  <p class="lead">Conferência por câmera, plano do dia, corredores, equipe e chat. Funciona sem internet.</p>
+  <p class="eyebrow">Assinatura por loja · Em breve</p>
+  <h1>O estoque da loja,<br>funciona mesmo sem internet.</h1>
+  <p class="lead">Conferência por câmera, plano do dia, corredores, equipe e chat.</p>
 
   <div class="grid">
     <section class="card" aria-labelledby="plano-titulo">
       <h2 id="plano-titulo">Plano mensal por loja</h2>
-      <p class="price">R$ — <small>/mês · <span class="pending">[preço pendente]</span></small></p>
-      <p style="color:var(--gray-2);margin:0">30 dias pré-pagos por loja, renovação por Pix ou cartão. Sem cobrança por usuário: a equipe inteira usa.</p>
+      <p class="price">Em breve</p>
+      <p style="color:var(--gray-2);margin:0">A assinatura ainda não está à venda. Quando abrir, será por loja, sem cobrança por usuário: a equipe inteira usa. Preço, forma de pagamento, cancelamento e reembolso serão publicados aqui antes de qualquer cobrança.</p>
       <ul class="inclui">
         <li>Notas fiscais e conferência por câmera</li>
         <li>Plano do dia e corredores</li>
         <li>Equipe e chat sincronizados</li>
-        <li>Funciona sem internet, no celular e no PC</li>
-        <li>Dados cifrados, acesso por convite do gestor</li>
+        <li>Funciona mesmo sem internet, no celular e no PC</li>
+        <li>Dados do estoque cifrados, acesso por convite do gestor</li>
       </ul>
       <img class="logo3d" src="media/logo-3d.webp" alt="Logo do StoK: S vermelho de prateleiras em 3D" loading="lazy">
     </section>
 
-    <section class="card" aria-labelledby="checkout-titulo">
-      <h2 id="checkout-titulo">Checkout</h2>
-
-      <div class="estado" id="estado" role="status" aria-live="polite"></div>
-
-      <form id="form-checkout" novalidate>
-        <label for="loja">Nome da loja</label>
-        <input id="loja" name="loja" autocomplete="organization" placeholder="Ex.: Loja Centro" required>
-        <label for="responsavel">Nome do responsável</label>
-        <input id="responsavel" name="responsavel" autocomplete="name" placeholder="Quem assina pela loja" required>
-        <label for="email">E-mail</label>
-        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@loja.com.br" required>
-        <label for="whats">WhatsApp</label>
-        <input id="whats" name="whats" type="tel" autocomplete="tel" inputmode="tel" placeholder="(65) 99999-9999" required>
-
-        <label id="pag-label">Pagamento</label>
-        <div class="pay" role="radiogroup" aria-labelledby="pag-label">
-          <label><input type="radio" name="pagamento" value="pix" checked><span>Pix</span></label>
-          <label><input type="radio" name="pagamento" value="cartao"><span>Cartão</span></label>
-        </div>
-        <p class="note">O pagamento é feito na página segura do Mercado Pago. O StoK nunca coleta nem guarda número de cartão.</p>
-
-        <div class="resumo" aria-label="Resumo do pedido">
-          <div class="row"><span>Plano mensal por loja · 30 dias</span><span>R$ —</span></div>
-          <div class="row"><span>Forma de pagamento</span><span id="resumo-pag">Pix</span></div>
-          <div class="row total"><span>Total</span><span>[preço pendente]</span></div>
-        </div>
-
-        <button class="btn btn-primary" type="submit" id="btn-pagar">Pagar ↗</button>
-        <a class="btn btn-ghost" href="./">Ver como funciona ↓</a>
-        <p class="note" id="aviso">Pagamento ainda não está ativo: nenhum valor é cobrado nesta página.</p>
-      </form>
+    <section class="card" aria-labelledby="interesse-titulo">
+      <h2 id="interesse-titulo">Quer conhecer?</h2>
+      <p style="color:var(--gray-2)">Hoje o acesso é por convite do gestor da loja. Veja como o StoK funciona na página de informações ou abra o app se você já tem convite.</p>
+      <a class="btn btn-primary" href="./">Ver como funciona ↓</a>
+      <a class="btn btn-ghost" href="../">Abrir o StoK ↗</a>
+      <p class="note">Nenhum pagamento é feito nesta página.</p>
     </section>
   </div>
 </main>
@@ -147,52 +103,10 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 <script>
 (function(){
   "use strict";
-  // Marquee igual ao da landing
   var itens=["Corredores","Equipe","Chat","Notas fiscais","Conferência","Plano do dia"];
   var html="";
   for(var r=0;r<2;r++) for(var i=0;i<itens.length;i++) html+='<span class="marquee-item">'+itens[i]+' <i>•</i></span>';
   document.getElementById("marquee").innerHTML=html;
-
-  // Estados visuais (demonstração via ?estado=confirmando|pago|recusado|vencido)
-  var ESTADOS={
-    confirmando:["Confirmando pagamento…","Estamos confirmando com o Mercado Pago. Não feche esta página; o acesso libera assim que o pagamento for confirmado."],
-    pago:["Pagamento confirmado ✓","Assinatura ativa por 30 dias. Abra o StoK e entre com o convite do gestor da loja."],
-    recusado:["Pagamento recusado","Nada foi cobrado. Confira os dados ou tente outra forma de pagamento."],
-    vencido:["Assinatura vencida","Renove por Pix ou cartão para voltar a sincronizar a equipe. Seus dados continuam no aparelho."]
-  };
-  var box=document.getElementById("estado");
-  function mostrarEstado(e){
-    if(!ESTADOS[e]){box.className="estado";box.innerHTML="";return;}
-    box.className="estado on";box.dataset.e=e;
-    box.innerHTML="<strong></strong><p></p>";
-    box.querySelector("strong").textContent=ESTADOS[e][0];
-    box.querySelector("p").textContent=ESTADOS[e][1];
-    box.scrollIntoView({block:"nearest"});
-  }
-  mostrarEstado(new URLSearchParams(location.search).get("estado"));
-
-  // Resumo acompanha a forma de pagamento
-  var resumo=document.getElementById("resumo-pag");
-  document.querySelectorAll('input[name="pagamento"]').forEach(function(r){
-    r.addEventListener("change",function(){resumo.textContent=r.value==="pix"?"Pix":"Cartão";});
-  });
-
-  // INTEGRAÇÃO (pendente): quando as functions/ forem publicadas com a conta
-  // do Mercado Pago, este submit chama a função que cria a preferência
-  // Checkout Pro (preço buscado no servidor, external_reference = pedido)
-  // e redireciona para o init_point. O acesso só libera pelo webhook
-  // confirmado na API — nunca pelo retorno desta página.
-  // Hoje: NADA é cobrado. Só valida e mostra o estado simulado.
-  document.getElementById("form-checkout").addEventListener("submit",function(ev){
-    ev.preventDefault();
-    var form=ev.target;
-    if(!form.checkValidity()){form.reportValidity();return;}
-    mostrarEstado("confirmando");
-    document.getElementById("aviso").textContent=
-      "Demonstração: o pagamento ainda não está ativo e nenhum valor foi cobrado. "+
-      "Quando ativar, você será redirecionado ao Mercado Pago para pagar por "+
-      (resumo.textContent==="Pix"?"Pix":"cartão")+".";
-  });
 })();
 </script>
 </body>
