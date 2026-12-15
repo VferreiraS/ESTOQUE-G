@@ -268,10 +268,16 @@ service cloud.firestore {
     function temAcesso(loja) {
       return isAuthenticated() && exists(/databases/$(database)/documents/lojas/$(loja)/acesso/$(request.auth.uid));
     }
-    function nivelAux(loja) {
-      return !isVerif() && (!exists(/databases/$(database)/documents/lojas/$(loja)/papeis/$(request.auth.uid)) ||
-        get(/databases/$(database)/documents/lojas/$(loja)/papeis/$(request.auth.uid)).data.role == 'auxiliar');
+    // v196: nível é POR LOJA (papel em papeis/{uid}); 'verificado' global não dá nível em loja alheia.
+    function papelLoja(loja) {
+      return exists(/databases/$(database)/documents/lojas/$(loja)/papeis/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/lojas/$(loja)/papeis/$(request.auth.uid)).data.role : 'auxiliar';
     }
+    function nivelAux(loja) { return papelLoja(loja) == 'auxiliar'; }
+    function souGestorLoja(loja) { return temAcesso(loja) && papelLoja(loja) == 'gestor'; }
+    // v196 (preparado, NÃO ativo): validade da assinatura. Só ligar depois de gravar plano interno
+    // sem vencimento na loja atual, senão a equipe trava. contas/{contaId}: loja, status, valido_ate.
+    function assinaturaOk(loja) { return true; }
     function isSocial(c) {
       return c in ['posts', 'comments', 'stories', 'perfis'];
     }
@@ -368,13 +374,14 @@ service cloud.firestore {
       // O documento da loja em si não é usado: ninguém lê nem lista lojas.
 
       match /perfis/{uid} {
-        allow read: if isAuthenticated() && isLojaId(loja);
+        // v196: fecha leitura lateral — só equipe com acesso (ou o próprio perfil, antes da prova).
+        allow read: if isLojaId(loja) && (temAcesso(loja) || isOwner(uid));
         allow create, update: if isOwner(uid) && isLojaId(loja) && isValidPerfil(request.resource.data);
         allow delete: if isOwner(uid);
       }
 
       match /membros/{uid} {
-        allow read: if isAuthenticated() && isLojaId(loja);
+        allow read: if isLojaId(loja) && (temAcesso(loja) || isOwner(uid));
         allow create, update: if isOwner(uid) && isLojaId(loja) && isValidMembro(request.resource.data) &&
           (request.method == 'create' || request.resource.data.criado == resource.data.criado) &&
           gestorOk(uid);
@@ -398,10 +405,11 @@ service cloud.firestore {
       // v136: papel na nuvem. Sem documento = nível auxiliar. Só gestor verificado (com acesso) grava.
       match /papeis/{uid} {
         allow read: if temAcesso(loja);
-        allow create, update: if isLojaId(loja) && isVerif() && temAcesso(loja) &&
+        allow create, update: if isLojaId(loja) && temAcesso(loja) && (isVerif() || souGestorLoja(loja)) &&
           request.resource.data.keys().hasOnly(['role', 'at']) && request.resource.data.role in ['auxiliar', 'estoque', 'gestor'] &&
-          (!('at' in request.resource.data) || request.resource.data.at is int) && gestorOk(uid);
-        allow delete: if isVerif() && temAcesso(loja);
+          (!('at' in request.resource.data) || request.resource.data.at is int) &&
+          (request.resource.data.role != 'gestor' || isVerif() || souGestorLoja(loja));
+        allow delete: if temAcesso(loja) && (isVerif() || souGestorLoja(loja));
       }
 
       // v136: dados da loja (blob cifrado). Nunca apagar (exclusão = del:true). Auxiliar: só nfs/plans/confs, sem del, só o que criou.
@@ -450,30 +458,32 @@ service cloud.firestore {
     }
 
     // Chat: digitando, lidos, reações e mensagem fixada (equipe lê; cada um grava o seu).
+    // v196: chat da equipe só com acesso provado (remover da equipe = apagar acesso/{uid} corta leitura e escrita).
     match /lojas/{loja}/digitando/{uid} {
-      allow read: if isAuthenticated() && isLojaId(loja);
-      allow create, update: if isOwner(uid) && isLojaId(loja) && isValidDigitando(request.resource.data);
+      allow read: if isLojaId(loja) && temAcesso(loja);
+      allow create, update: if isOwner(uid) && isLojaId(loja) && temAcesso(loja) && isValidDigitando(request.resource.data);
       allow delete: if isOwner(uid);
     }
     match /lojas/{loja}/lidos/{uid} {
-      allow read: if isAuthenticated() && isLojaId(loja);
-      allow create, update: if isOwner(uid) && isLojaId(loja) && isValidLido(request.resource.data);
+      allow read: if isLojaId(loja) && temAcesso(loja);
+      allow create, update: if isOwner(uid) && isLojaId(loja) && temAcesso(loja) && isValidLido(request.resource.data);
       allow delete: if isOwner(uid);
     }
     match /lojas/{loja}/reacoes/{id} {
-      allow read: if isAuthenticated() && isLojaId(loja);
-      allow create, update: if isAuthenticated() && isLojaId(loja) && isValidReacao(request.resource.data, id);
-      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow read: if isLojaId(loja) && temAcesso(loja);
+      allow create, update: if isLojaId(loja) && temAcesso(loja) && isValidReacao(request.resource.data, id);
+      allow delete: if temAcesso(loja) && resource.data.uid == request.auth.uid;
     }
     match /lojas/{loja}/fixada/{doc} {
-      allow read: if isAuthenticated() && isLojaId(loja);
-      allow create, update: if isAuthenticated() && isLojaId(loja) && doc == 'atual' && isValidFixada(request.resource.data);
-      allow delete: if isAuthenticated() && isLojaId(loja) && doc == 'atual';
+      allow read: if isLojaId(loja) && temAcesso(loja);
+      allow create, update: if isLojaId(loja) && temAcesso(loja) && doc == 'atual' && isValidFixada(request.resource.data);
+      allow delete: if isLojaId(loja) && temAcesso(loja) && doc == 'atual';
     }
 
     // Erros vistos nos aparelhos da equipe (para o robô diário achar e corrigir).
     match /lojas/{loja}/erros/{id} {
-      allow read: if isAuthenticated() && isLojaId(loja);
+      // v196: erros só administrador/robô leem (têm nome de quem viu o erro).
+      allow read: if isLojaId(loja) && (isVerif() || isRobot());
       allow create, update: if isAuthenticated() && isLojaId(loja) && id.matches('^[a-z0-9]{8,40}$') && isValidErro(request.resource.data);
     }
     match /{path=**}/erros/{id} {
@@ -483,6 +493,30 @@ service cloud.firestore {
     // O robô lista os membros de todas as lojas (para saber quem confirmou o e-mail).
     match /{path=**}/membros/{uid} {
       allow read: if isRobot();
+    }
+
+    // v196: base comercial (SaaS por loja) — inerte, ninguém cobra ainda.
+    // contas/{contaId}: id aleatório (NÃO deriva do código da equipe), dono (uid), loja vinculada,
+    // plano, status ('interno'|'pendente'|'pago'|'recusado'|'vencido'), valido_ate (int|null).
+    // pedidos/{pedidoId}: contaId, dono, plano, valor_centavos, status, criado, pago_em.
+    // eventos_pagamento/{eventoId}: idempotência do webhook. planos/{planoId}: nome, valor_centavos, dias.
+    // Escrita: só servidor (Admin SDK ignora regras) ou administrador via console. Cliente só lê o seu.
+    match /contas/{contaId} {
+      allow get: if isAuthenticated() && resource.data.dono == request.auth.uid;
+      allow list: if isAuthenticated() && resource.data.dono == request.auth.uid;
+      allow write: if false;
+    }
+    match /pedidos/{pedidoId} {
+      allow get: if isAuthenticated() && resource.data.dono == request.auth.uid;
+      allow list: if isAuthenticated() && resource.data.dono == request.auth.uid;
+      allow write: if false;
+    }
+    match /eventos_pagamento/{eventoId} {
+      allow read, write: if false;
+    }
+    match /planos/{planoId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
     }
 
     // Fila de e-mails: quem tem e-mail confirmado cria; só o robô lê e apaga; ninguém altera.

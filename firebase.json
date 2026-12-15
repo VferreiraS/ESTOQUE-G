@@ -18,7 +18,8 @@
       "scripts/**",
       "push/**",
       "push-worker/**",
-      "apps-script/**"
+      "apps-script/**",
+      "functions/**"
     ],
     "headers": [
       {
@@ -58,5 +59,9 @@
     "providers": {
       "emailPassword": true
     }
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs20"
   }
 }

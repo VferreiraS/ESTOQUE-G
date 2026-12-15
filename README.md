@@ -4,7 +4,7 @@ App web de estoque: notas fiscais, conferência de volumes pela câmera, plano d
 Funciona no **computador**, no **iPhone/iPad** e no **Android**, inclusive sem internet, e pode ser instalado na tela inicial.
 
 - **No ar:** https://vferreiras.github.io/ESTOQUE-G/
-- **Versão atual:** 195 (prévia de saldo na conferência da NF: esperado → recebido em tempo real, com faltas/sobras sinalizadas; sobre a v194 de acessibilidade).
+- **Versão atual:** 196 (base SaaS por loja inerte: leitura lateral fechada nas regras, nível por loja, tela Plano, functions com Mercado Pago simulado; sobre a v195 de prévia de saldo).
 
 ## Como funciona
 
@@ -26,4 +26,4 @@ Tema escuro (preto e vermelho).
 - Publicar: subir a versão com `node scripts/bump-version.mjs <N>` (meta do `index.html` e do `robo.html`, `CACHE` do `sw.js` e `?v=` dos arquivos `app/`), rodar os testes, enviar ao branch `claude/mobile-desktop-compatibility-tkbd2w` (GitHub Pages) e `npx firebase-tools deploy --only hosting`.
 - O histórico detalhado de cada versão está em `docs/HISTORICO.md` (a última versão fica no `CLAUDE.md`).
 
-© 2026 Grupo Ferreira S/A. Todos os direitos reservados.
+© 2026 StoK · Estoque 99. Todos os direitos reservados.

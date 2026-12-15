@@ -36,10 +36,10 @@ setInterval(function(){if(page==='chat'&&!document.hidden)paintTyping()},1500);
 
 /* ---------- ouvir a nuvem da equipe ---------- */
 async function subscribe(){var c=await cdb();if(!c){return}if(subSid===c.sid&&tyUnsub)return;[tyUnsub,rdUnsub,rcUnsub,pinUnsub].forEach(function(f){if(f)f()});subSid=c.sid;
-  tyUnsub=c.col('digitando').onSnapshot(function(q){typers={};q.forEach(function(d){if(d.id!==c.uid)typers[d.id]=d.data()});if(page==='chat')paintTyping()},function(){});
-  rdUnsub=c.col('lidos').onSnapshot(function(q){readers={};lidosAll={};q.forEach(function(d){lidosAll[d.id]=d.data();if(d.id!==c.uid)readers[d.id]=d.data()});decorate();if(window.e99ChatSweep)window.e99ChatSweep()},function(){});
-  rcUnsub=c.col('reacoes').orderBy('at','desc').limit(600).onSnapshot(function(q){reacts={};q.forEach(function(d){var x=d.data();if(REACT_OK.indexOf(x.emoji)<0)return;(reacts[x.msg]=reacts[x.msg]||[]).push({uid:x.uid,emoji:x.emoji,nome:x.nome})});decorate()},function(){});
-  pinUnsub=c.col('fixada').doc('atual').onSnapshot(function(d){pinned=d.exists?d.data():null;paintPin()},function(){})}
+  tyUnsub=c.col('digitando').onSnapshot(function(q){typers={};q.forEach(function(d){if(d.id!==c.uid)typers[d.id]=d.data()});if(page==='chat')paintTyping()},function(){subSid=''});
+  rdUnsub=c.col('lidos').onSnapshot(function(q){readers={};lidosAll={};q.forEach(function(d){lidosAll[d.id]=d.data();if(d.id!==c.uid)readers[d.id]=d.data()});decorate();if(window.e99ChatSweep)window.e99ChatSweep()},function(){subSid=''});
+  rcUnsub=c.col('reacoes').orderBy('at','desc').limit(600).onSnapshot(function(q){reacts={};q.forEach(function(d){var x=d.data();if(REACT_OK.indexOf(x.emoji)<0)return;(reacts[x.msg]=reacts[x.msg]||[]).push({uid:x.uid,emoji:x.emoji,nome:x.nome})});decorate()},function(){subSid=''});
+  pinUnsub=c.col('fixada').doc('atual').onSnapshot(function(d){pinned=d.exists?d.data():null;paintPin()},function(){subSid=''})}/* v196: sem acesso ainda, o intervalo de 5s assina de novo */
 setInterval(function(){if(!document.hidden&&authSession&&T()&&window.e99Cloud&&window.e99Cloud.user())subscribe()},5000);
 
 /* ---------- visto, reações e menções em cada mensagem ---------- */

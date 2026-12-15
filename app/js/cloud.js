@@ -89,7 +89,7 @@ function listen(loja){if(!loja||(memSid===loja&&memUnsub))return;load().then(fun
   memUnsub=c.db.collection('lojas').doc(loja).collection('membros').onSnapshot(function(q){q.forEach(function(doc){var x=doc.data()||{};var key=authLoginName(String(x.login||''));cloudMem[key]={uid:doc.id,login:String(x.login||''),nome:x.nome,role:x.role,inviteId:x.inviteId||'',criado:x.criado,visto:x.visto,verificado:!!x.verificado};if(window.e99OnMembers)try{window.e99OnMembers()}catch(y){}
       if(window.e99MemTouch){var dev=('u'+doc.id.toLowerCase().replace(/[^a-z0-9]/g,'')).slice(0,40);window.e99MemTouch(dev,{name:x.nome||x.login,role:x.role==='auxiliar'?'auxiliar':'gestor',login:x.login,inviteId:x.inviteId,created:x.criado,seen:x.visto})}});
     var box=document.getElementById('aux-box');if(box&&window.e99AuxCardHTML&&!box.contains(document.activeElement)){var open=box.open,h=window.e99AuxCardHTML();if(h){box.outerHTML=h;var nb=document.getElementById('aux-box');if(nb)nb.open=open}}},
-    function(x){try{console.warn('Stok nuvem ouvir membros:',x.code||x)}catch(y){}})}).catch(function(){})}
+    function(x){/* v196: regras novas exigem acesso provado; se ouviu antes da prova, tenta de novo */memSid='';memUnsub=null;setTimeout(function(){listen(loja)},5000);try{console.warn('Stok nuvem ouvir membros:',x.code||x)}catch(y){}})}).catch(function(){})}
 window.e99CloudMembers=function(){return Object.keys(cloudMem).map(function(k){return cloudMem[k]})};
 window.e99CloudMember=function(login){return cloudMem[authLoginName(String(login||''))]||null};
 
