@@ -4,7 +4,7 @@ App web de estoque: notas fiscais, conferência de volumes pela câmera, plano d
 Funciona no **computador**, no **iPhone/iPad** e no **Android**, inclusive sem internet, e pode ser instalado na tela inicial.
 
 - **No ar:** https://vferreiras.github.io/ESTOQUE-G/
-- **Versão atual:** 189 (UI conceitual, novo logotipo/ícone e efeitos de fluidez; referências do ícone novo).
+- **Versão atual:** 194 (acessibilidade e acabamento: foco de teclado visível, contraste do sistema; sobre a v193 de avisos Web Push).
 
 ## Como funciona
 

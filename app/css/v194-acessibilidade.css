@@ -1,0 +1,53 @@
+/* v194 · acessibilidade e acabamento (auditoria pelas skills web-design-guidelines
+   da Vercel + frontend-design da Anthropic).
+   O app já tinha foco visível nos campos (v191), alvos de 44 px (v186/v191),
+   números tabulares e reduced-motion. Lacunas reais encontradas:
+   - botões, links e itens focáveis sem anel de foco consistente no teclado;
+   - âncoras/títulos podendo ficar sob o cabeçalho fixo ao rolar até eles;
+   - <select> nativo sem fundo/cor explícitos no tema escuro (Windows);
+   - sem resposta a "mais contraste" nem ao modo de cores forçadas do sistema.
+   Camada aditiva na mesma @layer p164 da v191; identidade preto/vermelho,
+   logo vigente, fluxos e dados intactos. */
+@layer p164{
+
+/* foco de teclado: anel duplo branco + vermelho, visível em qualquer superfície.
+   Só :focus-visible — toque e clique não ganham anel. */
+:root:root:root:root:root body.dark :is(button,a,summary,[role="button"],[tabindex]):focus-visible{
+  outline:3px solid #fff!important;outline-offset:2px!important;
+  box-shadow:0 0 0 6px rgba(245,0,1,.55)!important}
+
+/* rolar até título/âncora sem esconder sob o cabeçalho fixo */
+:root:root:root:root:root body.dark :is(#view,dialog) :is(h1,h2,h3,[id]){
+  scroll-margin-top:96px}
+
+/* tipografia: título sem viúva, texto sem última linha órfã */
+:root:root:root:root:root body.dark :is(#view,dialog,#auth-screen) :is(h1,h2,h3){
+  text-wrap:balance}
+:root:root:root:root:root body.dark :is(#view,dialog,#auth-screen) :is(p,li){
+  text-wrap:pretty}
+
+/* select nativo no escuro (a lista aberta segue o tema, inclusive no Windows) */
+:root:root:root:root:root body.dark :is(#view,dialog,#auth-screen) select{
+  color-scheme:dark;background-color:#070606!important;color:#f5f3f3!important}
+:root:root:root:root:root body.dark :is(#view,dialog,#auth-screen) select option{
+  background-color:#111010;color:#f5f3f3}
+
+/* quem pede mais contraste no sistema: texto de apoio e bordas sobem um degrau */
+@media (prefers-contrast:more){
+  :root:root:root:root:root body.dark #view :is(.small,small,.muted,.subtitle){
+    color:#d8d5d5!important}
+  :root:root:root:root:root body.dark #view :is(.panel,.card,.stat){
+    border-color:#4a4646!important}
+  :root:root:root:root:root body.dark :is(button,a,summary,[role="button"],[tabindex]):focus-visible{
+    outline-width:4px!important;box-shadow:0 0 0 8px rgba(245,0,1,.75)!important}
+}
+
+/* modo de cores forçadas (alto contraste do Windows): o sistema manda nas cores,
+   a gente só garante foco e borda legíveis */
+@media (forced-colors:active){
+  :root:root:root:root:root body.dark :is(button,a,summary,[role="button"],[tabindex],input,select,textarea):focus-visible{
+    outline:3px solid Highlight!important;outline-offset:2px!important;box-shadow:none!important}
+  :root:root:root:root:root body.dark :is(button,input,select,textarea){
+    border:1px solid ButtonText!important}
+}
+}
