@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 194 (`meta estoque99-version` + `CACHE` `estoque99-v194` no `sw.js` + `?v=194` nos arquivos `app/`), publicada em 15/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 195 (`meta estoque99-version` + `CACHE` `estoque99-v195` no `sw.js` + `?v=195` nos arquivos `app/`), publicada em 15/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v194 | **Acessibilidade e acabamento** (auditoria com as skills web-design-guidelines da Vercel + frontend-design da Anthropic): camada aditiva `app/css/v194-acessibilidade.css` (mesma @layer p164 da v191, no pré-cache) com anel de foco de teclado duplo branco+vermelho em botões/links/focáveis (`:focus-visible`, toque sem anel), `scroll-margin-top` de 96 px em títulos/âncoras (não escondem sob o cabeçalho fixo), `text-wrap: balance/pretty`, `<select>` nativo com fundo/cor escuros explícitos, resposta a `prefers-contrast: more` (texto de apoio e bordas mais fortes) e a `forced-colors` (alto contraste do Windows). Identidade preto/vermelho, logo vigente, fluxos e dados intactos. Teste `v194_test`. |
+| v195 | **Prévia de saldo** (sugestão da revisão do Claude ao upgrade): o app não tem saldo por produto nem movimentação entrada/saída, então a prévia entrou onde há quantidade conhecida e editável — conferência física da NF (`Esperado 48 → recebido 36 · faltam 12`, em tempo real ao digitar; confere/sobram/negativo com ícone + texto, nunca só cor) e campo Volumes da NF (`Volumes: 48 → 36 (−12) ao salvar`). Só exibição: não bloqueia, não grava nada, fluxos e dados intactos; contagem cega de volumes fora de propósito (a quantidade da nota não aparece lá). Camada aditiva `app/js/v195-previa-saldo.js` + `app/css/v195-previa-saldo.css` no pré-cache. Teste `v195_test` (lógica em Node). |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 
@@ -45,6 +45,7 @@ Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o sit
 15. **Testes que oscilam (v168):** `v162_test` mede CPU do vigia com poucos ciclos (3,5–4,2 ms contra o limite 3,5 ms na máquina de teste; passou na suíte); `v137_test` só com carga. Não são bug do app; se o vigia ficar acima de 3,5 ms no iPhone real, decidir com o dono se o limite muda.
 
 **Conferir em aparelho real** (detalhes em `docs/HISTORICO.md`):
+- v195: na conferência física de uma NF com XML, digitar quantidade recebida diferente da esperada e ver a prévia (faltam/sobram) antes de salvar; idem ao mudar os Volumes da NF.
 - v194: navegar só com teclado (Tab) no PC e ver o anel branco/vermelho em botões e links; no Windows, conferir com alto contraste ligado.
 - v193: depois do Worker no ar, ligar avisos no iPhone (app da Tela de Início) e no PC; Testar aviso com o app fechado; tocar no aviso abre a tela certa.
 - v140/v141: abertura (quadradinhos → S) fluida no iPhone; "Entrar" com som; teclado/VoiceOver só alcançam o botão.

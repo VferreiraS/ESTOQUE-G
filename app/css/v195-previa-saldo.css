@@ -1,0 +1,12 @@
+/* v195 · prévia de saldo: linha de exibição sob o campo de quantidade.
+   Escopo fechado na classe própria; divergência nunca só pela cor
+   (ícone ⚠/✓ + texto no JS) e texto em tom claro sobre o preto. */
+@layer p164{
+:root:root:root:root:root body.dark .v195-previa{
+  margin:6px 0 0;font-variant-numeric:tabular-nums;color:#e8e8e8}
+:root:root:root:root:root body.dark .v195-previa.v195-ok{color:#b7e4c7}
+:root:root:root:root:root body.dark .v195-previa.v195-falta,
+:root:root:root:root:root body.dark .v195-previa.v195-sobra,
+:root:root:root:root:root body.dark .v195-previa.v195-alerta{color:#ffb3ab}
+:root:root:root:root:root body.dark .v195-previa.v195-info{color:#d6d6d6}
+}
