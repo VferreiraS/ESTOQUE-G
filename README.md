@@ -27,3 +27,5 @@ Tema escuro (preto e vermelho).
 - O histórico detalhado de cada versão está em `docs/HISTORICO.md` (a última versão fica no `CLAUDE.md`).
 
 © 2026 StoK · Estoque 99. Todos os direitos reservados.
+
+<!-- v197 checkout -->
