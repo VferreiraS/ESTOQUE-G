@@ -44,11 +44,12 @@ var P={
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
  download:'<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>',
  key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M15 8l2 2"/>',
- trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ loja:'<path d="M4 7l1.2-3h13.6L20 7"/><path d="M4 7v13h16V7"/><path d="M4 7a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 7"/><path d="M9.5 20v-5h5v5"/>'
 };
 function svg(n,cls){var p=P[n];if(!p)return '';return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+p+'</svg>'}
 window.e99Icon=svg;
-var PAGE_ICON={home:'home',plans:'plans',reports:'reports',team:'team',corridors:'corridors',nfs:'nfs',data:'data',agenda:'agenda',alerts:'bell',chat:'chat',profile:'profile',account:'account',admin:'admin','mobile-menu':'more'};
+var PAGE_ICON={home:'home',plans:'plans',reports:'reports',team:'team',corridors:'corridors',nfs:'nfs',data:'data',agenda:'agenda',alerts:'bell',chat:'chat',profile:'profile',account:'account',admin:'admin',loja:'loja','mobile-menu':'more'};
 var GLYPH={'＋':'plus','+':'plus','▥':'scan','⇪':'upload','↻':'refresh','🔄':'refresh','⇅':'data','✨':'spark','☁️':'cloud','☁':'cloud','📲':'phone','🔔':'bell','⏱':'bell','🖥️':'desktop','🖥':'desktop','💻':'desktop','🔐':'lock','🔒':'lock','🔑':'key','🎨':'palette','💬':'chat','⚙':'gear','⚙️':'gear','▤':'nfs','▣':'plans','✉':'mail','✉️':'mail','📧':'mail','☰':'more','⌂':'home','◫':'home','♙':'profile','▦':'corridors','📷':'camera','📸':'camera','🖨':'print','🖨️':'print','📥':'download','⬇':'download','⬇️':'download','📤':'share','↗':'out','✎':'edit','✏️':'edit','🗑':'trash','🗑️':'trash','📊':'reports','📅':'agenda','🗓':'agenda','🗓️':'agenda','🧾':'nfs','📄':'nfs','👥':'team','👤':'profile','🛡':'admin','🛡️':'admin','🤖':'spark'};
 var GLYPH_RE=/^\s*(＋|\+|▥|⇪|↻|🔄|⇅|✨|☁️|☁|📲|🔔|⏱|🖥️|🖥|💻|🔐|🔒|🔑|🎨|💬|⚙️|⚙|▤|▣|✉️|✉|📧|☰|⌂|◫|♙|▦|📷|📸|🖨️|🖨|📥|⬇️|⬇|📤|↗|✎|✏️|🗑️|🗑|📊|📅|🗓️|🗓|🧾|📄|👥|👤|🛡️|🛡|🤖)️?\s*/;
 function firstText(el){for(var n=el.firstChild;n;n=n.nextSibling){if(n.nodeType===3){if(n.nodeValue.trim())return n;continue}if(n.nodeType===1&&!/^(SVG|svg|IMG|INPUT)$/.test(n.nodeName)&&n.childNodes.length===1&&n.firstChild.nodeType===3&&n.getAttribute('aria-hidden')==='true')return n.firstChild;return null}return null}

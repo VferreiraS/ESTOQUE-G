@@ -10,8 +10,8 @@
    (C) Esc no PC fecha também o menu lateral do celular aberto (as janelas <dialog> já fecham com Esc). */
 (function(){'use strict';
 var D=document,W=window,S=[],nav=false,rest=false,MAX=20;
-var ROOT={home:1,'mobile-menu':1,nfs:1,plans:1,chat:1};
-var NAMES={home:'Início','mobile-menu':'Mais opções',nfs:'Notas fiscais',plans:'Plano de ação',chat:'Chat',team:'Equipe',corridors:'Corredores',data:'Dados e ajuda',alerts:'Alertas',account:'Minha conta',admin:'Administração',profile:'Meu perfil',pessoa:'Perfil',reports:'Relatórios'};
+var ROOT={home:1,'mobile-menu':1,nfs:1,plans:1,chat:1,loja:1};
+var NAMES={home:'Início','mobile-menu':'Mais opções',nfs:'Notas fiscais',plans:'Plano de ação',chat:'Chat',team:'Equipe',corridors:'Corredores',data:'Dados e ajuda',alerts:'Alertas',account:'Minha conta',admin:'Administração',profile:'Meu perfil',pessoa:'Perfil',reports:'Relatórios',loja:'Minha loja'};
 function logged(){try{return typeof authSession!=='undefined'&&!!authSession}catch(e){return false}}
 function nameOf(p){try{return NAMES[p]||(typeof labels!=='undefined'&&labels[p])||'tela anterior'}catch(e){return 'tela anterior'}}
 function draft(){try{return page==='plans'&&typeof planDraft!=='undefined'&&!!planDraft}catch(e){return false}}

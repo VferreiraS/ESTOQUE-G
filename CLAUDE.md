@@ -19,7 +19,7 @@
 **Regra permanente:** sempre que Grok, um bot, Actions ou qualquer agente alterar o app, **atualizar esta seção** no mesmo ciclo de trabalho. O Claude deve ler isto no início de cada sessão.
 
 ### Estado atual do site
-- **Versão:** 199 (`meta estoque99-version` + `CACHE` `estoque99-v199` no `sw.js` + `?v=199` nos arquivos `app/`), publicada em 15/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
+- **Versão:** 200 (`meta estoque99-version` + `CACHE` `estoque99-v200` no `sw.js` + `?v=200` nos arquivos `app/`), publicada em 15/12/2026 no GitHub Pages (Firebase Hosting ainda na versão anterior: deploy sem login neste ambiente; publicar com `firebase deploy --only hosting`). Subir versão: `node scripts/bump-version.mjs <N>` (meta do index.html e robo.html, CACHE do sw.js e todos os `?v=`; confere que cada arquivo existe e está no pré-cache).
 - **Branch de deploy:** `claude/mobile-desktop-compatibility-tkbd2w` → GitHub Pages (`pages.yml`).
 - **URL:** https://vferreiras.github.io/ESTOQUE-G/
 - Contas são **locais** (localStorage cifrado AES-GCM + PBKDF2). Não há servidor central de estoque.
@@ -29,7 +29,7 @@
 
 | Versão | O quê |
 |--------|--------|
-| v199 | **Plano A aprovado + texto em estudo** (dono aprovou em 15/12/2026 a recomendação do Claude): `landing/checkout.html` sem promessa comercial — "StoK para outras lojas: em estudo. Hoje o acesso é só por convite. Ainda não há planos à venda. Se isso mudar, as condições serão publicadas aqui." Sem preço/faixa/"a partir de"/coleta de contatos. Plano A só como configuração do servidor em `functions/config.js` (nunca na página): plano único por loja R$ 69/mês, anual R$ 690 depois do piloto, piloto R$ 49/mês por 6 meses após 30 dias grátis, até 20 contas ativas/loja, suporte por e-mail em dias úteis, tolerância 7 dias e depois somente leitura. Nada cobra: falta titularidade (acordo escrito), deploy das regras, Blaze e conta Mercado Pago. Uso real do Firestore (fotos/áudios do chat, anexos expiram em 3h, teto ~1,9 MB) só no console do Firebase — pendente medir. Teste `v199_test` 11/11. |
+| v200 | **Aba "Minha loja" na navegação principal, para todos** (decisão do dono em 15/12/2026: recusou a recomendação do Claude de esconder a aba em Minha conta só para o gestor — "aba na navegação principal pra todo mundo"). Reaproveita a base da v196 (`app/js/v196-plano.js`): item no menu do PC, aba "Loja" na barra inferior do celular (6 colunas) e no "Mais"; auxiliar liberado (`ALLOWED` em `plano-aux.js`); ícone de loja novo no conjunto SVG (`v86.js`); tela-raiz sem botão voltar (v157/v175). Conteúdo só de leitura e sem linguagem de venda: nome da loja, "Uso interno · sem vencimento", contas cadastradas (membros já sincronizados no aparelho; sem contagem, "Não foi possível atualizar" e o resto funciona), última atualização e suporte stok99.app@gmail.com. Sem preço, sem botão de cobrança, sem Pix/cartão. Não lê `contas/` da nuvem (regras só do dono e ainda não publicadas). Minha conta não duplica: só aponta para a aba. Teste `v200_test`. Nada cobra: seguem titularidade, deploy das regras, Blaze e Mercado Pago. |
 
 Os workflows one-shot `apply-*.yml` foram apagados na v89 (podiam regredir o site); o que vale no ar é o `index.html` + `sw.js` publicados.
 

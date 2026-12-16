@@ -1,2 +1,4 @@
-/* v196 · tela Plano (base SaaS inerte), tema escuro preto/vermelho do app. */
+/* v196 · plano da loja (base inerte) · v200 · aba Minha loja. Tema escuro preto/vermelho. */
 .v196-plano button[disabled]{opacity:.55;cursor:not-allowed}
+.v196-plano p{margin:.35em 0}
+.v196-plano a{color:inherit;text-decoration:underline;text-underline-offset:3px}

@@ -14,8 +14,8 @@ ok(previaVolumes('48','36').texto==='Volumes: 48 → 36 (−12) ao salvar.','vol
 ok(previaVolumes('48','48')===null,'volumes sem mudança = sem prévia');
 ok(previaVolumes('48','-2').estado==='alerta','volumes negativos alertam');
 const sw=fs.readFileSync(__dirname+'/../sw.js','utf8');
-ok(/estoque99-v19[5-9]/.test(sw)&&/app\/js\/v195-previa-saldo\.js/.test(sw)&&/app\/css\/v195-previa-saldo\.css/.test(sw),'sw v195 com js+css no pré-cache');
+ok(/estoque99-v(19[5-9]|20\d)/.test(sw)&&/app\/js\/v195-previa-saldo\.js/.test(sw)&&/app\/css\/v195-previa-saldo\.css/.test(sw),'sw v195 com js+css no pré-cache');
 const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
-ok(/v195-previa-saldo\.js\?v=19[5-9]/.test(idx)&&/v195-previa-saldo\.css\?v=19[5-9]/.test(idx),'index carrega js+css v195');
+ok(/v195-previa-saldo\.js\?v=(19[5-9]|20\d)/.test(idx)&&/v195-previa-saldo\.css\?v=(19[5-9]|20\d)/.test(idx),'index carrega js+css v195');
 if(fails){console.error(fails+' falha(s)');process.exit(1)}
 console.log('v195_test: tudo ok');

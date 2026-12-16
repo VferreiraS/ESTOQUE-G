@@ -4,7 +4,7 @@ App web de estoque: notas fiscais, conferência de volumes pela câmera, plano d
 Funciona no **computador**, no **iPhone/iPad** e no **Android**, inclusive sem internet, e pode ser instalado na tela inicial.
 
 - **No ar:** https://vferreiras.github.io/ESTOQUE-G/
-- **Versão atual:** 196 (base SaaS por loja inerte: leitura lateral fechada nas regras, nível por loja, tela Plano, functions com Mercado Pago simulado; sobre a v195 de prévia de saldo).
+- **Versão atual:** 200 (aba "Minha loja" na navegação principal para toda a equipe, só leitura e sem cobrança; sobre a v199 do plano A aprovado como configuração do servidor e a v196 da base SaaS inerte).
 
 ## Como funciona
 
@@ -16,7 +16,7 @@ Funciona no **computador**, no **iPhone/iPad** e no **Android**, inclusive sem i
 
 ## Telas
 
-Início · Plano de ação · Painel · Equipe · Corredores · Notas fiscais (com conferência por câmera) · Dados e ajuda · Alertas · Chat · Administração (gestor) · Perfil · Minha conta.
+Início · Plano de ação · Painel · Equipe · Corredores · Notas fiscais (com conferência por câmera) · Dados e ajuda · Alertas · Chat · Minha loja · Administração (gestor) · Perfil · Minha conta.
 Tema escuro (preto e vermelho).
 
 ## Para desenvolver
@@ -28,4 +28,4 @@ Tema escuro (preto e vermelho).
 
 © 2026 StoK · Estoque 99. Todos os direitos reservados.
 
-<!-- v199 plano A aprovado (config servidor) + texto em estudo -->
+<!-- v200 aba Minha loja na navegação principal para todos (decisão do dono) -->

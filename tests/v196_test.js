@@ -53,10 +53,10 @@ const {criarPedido, validarAssinatura, processarPagamento, mercadoPagoSimulado} 
      'assinatura adulterada recusada');
 
   const sw = fs.readFileSync(__dirname + '/../sw.js', 'utf8');
-  ok(/estoque99-v19[6-9]/.test(sw) && sw.includes('app/js/v196-plano.js') && sw.includes('app/css/v196-plano.css'),
+  ok(/estoque99-v(19[6-9]|20\d)/.test(sw) && sw.includes('app/js/v196-plano.js') && sw.includes('app/css/v196-plano.css'),
      'sw com tela Plano no pré-cache');
   const idx = fs.readFileSync(__dirname + '/../index.html', 'utf8');
-  ok(/v196-plano\.js\?v=19[6-9]/.test(idx) && !idx.includes('Grupo Ferreira'), 'index carrega Plano e sem Grupo Ferreira S/A');
+  ok(/v196-plano\.js\?v=(19[6-9]|20\d)/.test(idx) && !idx.includes('Grupo Ferreira'), 'index carrega Plano e sem Grupo Ferreira S/A');
   const priv = fs.readFileSync(__dirname + '/../privacidade.html', 'utf8');
   ok(!priv.includes('lojasg.com.br') && priv.includes('stok99.app@gmail.com') && !priv.includes('interno e gratuito'),
      'privacidade sem e-mail da Lojas G e sem "interno e gratuito"');

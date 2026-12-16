@@ -5,7 +5,7 @@
    seta do chat da equipe (.chat-back) e da conversa privada/grupo (.cv-back, v138).
    O que cada botão faz não muda (onclick original; gesto de deslizar/voltar do aparelho da v157 continua). */
 (function(){'use strict';var D=document,W=window;
-var NAMES={home:'Início','mobile-menu':'Mais',nfs:'Notas',plans:'Plano',chat:'Chat',team:'Equipe',corridors:'Corredores',data:'Dados',alerts:'Alertas',account:'Minha conta',admin:'Admin',profile:'Perfil',pessoa:'Perfil',reports:'Relatórios'};
+var NAMES={home:'Início','mobile-menu':'Mais',nfs:'Notas',plans:'Plano',chat:'Chat',team:'Equipe',corridors:'Corredores',data:'Dados',alerts:'Alertas',account:'Minha conta',admin:'Admin',profile:'Perfil',pessoa:'Perfil',reports:'Relatórios',loja:'Loja'};
 var SEL='.e99-back,.cv-back,.chat-back,.v170-back';
 var CH='<svg class="e99-voltar-ic" aria-hidden="true" focusable="false" width="12" height="21" viewBox="0 0 12 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10.5 10 19"/></svg>';
 function prev(){try{var t=W.e99Nav&&e99Nav.target?e99Nav.target():'home';return NAMES[t]||'Voltar'}catch(e){return 'Voltar'}}
