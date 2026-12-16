@@ -14,7 +14,7 @@ let ok = 0, total = 0;
 function t(nome, cond) { total++; if (cond) ok++; else console.error('FALHOU:', nome); }
 
 // Página Em breve
-t('checkout em breve', checkout.includes('Em breve') && checkout.includes('ainda não está à venda'));
+t('checkout em breve', checkout.includes('em estudo') && checkout.includes('Ainda não há planos à venda'));
 t('sem botao Pagar', !checkout.includes('Pagar'));
 t('sem estados via URL', !checkout.includes('estado=') && !checkout.includes('Pagamento confirmado'));
 t('sem formulario', !checkout.includes('<form') && !checkout.includes('<input'));
