@@ -1,0 +1,18 @@
+rules:
+  - id: sem-eval
+    languages: [javascript]
+    severity: ERROR
+    message: Evite eval/new Function (risco de injecao de codigo).
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: innerhtml-dinamico
+    languages: [javascript]
+    severity: WARNING
+    message: innerHTML com dado dinamico pode virar XSS; prefira textContent ou sanitize.
+    pattern: $EL.innerHTML = $X
+  - id: document-write
+    languages: [javascript]
+    severity: WARNING
+    message: Evite document.write.
+    pattern: document.write(...)

@@ -1,0 +1,71 @@
+{
+  "extends": "stylelint-config-standard",
+  "ignoreFiles": [
+    "node_modules/**",
+    "vendor/**"
+  ],
+  "rules": {
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "keyframes-name-pattern": null,
+    "no-descending-specificity": null,
+    "alpha-value-notation": null,
+    "color-function-notation": null,
+    "color-hex-length": null,
+    "length-zero-no-unit": null,
+    "shorthand-property-no-redundant-values": null,
+    "value-keyword-case": null,
+    "function-url-quotes": null,
+    "comment-empty-line-before": null,
+    "rule-empty-line-before": null,
+    "declaration-empty-line-before": null,
+    "custom-property-empty-line-before": null,
+    "at-rule-empty-line-before": null,
+    "no-duplicate-selectors": [
+      true,
+      {
+        "severity": "warning"
+      }
+    ],
+    "block-no-empty": [
+      true,
+      {
+        "severity": "warning"
+      }
+    ],
+    "declaration-block-no-duplicate-properties": [
+      true,
+      {
+        "severity": "warning"
+      }
+    ],
+    "color-function-alias-notation": null,
+    "media-feature-range-notation": null,
+    "import-notation": null,
+    "font-family-name-quotes": null,
+    "function-name-case": null,
+    "selector-pseudo-element-colon-notation": null,
+    "declaration-block-no-redundant-longhand-properties": null,
+    "property-no-vendor-prefix": null,
+    "value-no-vendor-prefix": null,
+    "selector-no-vendor-prefix": null,
+    "media-feature-name-no-vendor-prefix": null,
+    "at-rule-no-vendor-prefix": null,
+    "no-invalid-position-at-import-rule": null,
+    "font-family-no-missing-generic-family-keyword": null,
+    "declaration-property-value-keyword-no-deprecated": null,
+    "selector-anb-no-unmatchable": null,
+    "selector-id-pattern": null,
+    "property-no-deprecated": null,
+    "declaration-property-value-no-unknown": null,
+    "at-rule-no-unknown": null,
+    "function-no-unknown": null,
+    "media-feature-name-no-unknown": null,
+    "selector-pseudo-class-no-unknown": null,
+    "selector-pseudo-element-no-unknown": null,
+    "selector-type-no-unknown": null,
+    "unit-no-unknown": null,
+    "property-no-unknown": null,
+    "no-invalid-double-slash-comments": null
+  }
+}

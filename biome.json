@@ -1,0 +1,58 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "files": {
+    "includes": [
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.css",
+      "**/*.json",
+      "!node_modules",
+      "!vendor",
+      "!art.js",
+      "!poesias.js",
+      "!package-lock.json"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "noParameterAssign": "off",
+        "useConst": "warn",
+        "useTemplate": "off",
+        "noDescendingSpecificity": "off"
+      },
+      "suspicious": {
+        "noConsole": "off",
+        "useIterableCallbackReturn": "warn",
+        "noFunctionAssign": "warn"
+      },
+      "correctness": {
+        "noUnusedVariables": "warn",
+        "noUnusedImports": "warn",
+        "noInnerDeclarations": "warn"
+      },
+      "complexity": {
+        "useArrowFunction": "off",
+        "noImportantStyles": "off",
+        "useOptionalChain": "warn"
+      }
+    }
+  },
+  "assist": {
+    "enabled": false
+  }
+}

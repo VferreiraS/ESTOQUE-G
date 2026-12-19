@@ -1,0 +1,5 @@
+node_modules/
+vendor/
+art.js
+poesias.js
+package-lock.json
