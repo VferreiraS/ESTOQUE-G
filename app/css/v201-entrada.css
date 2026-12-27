@@ -1,0 +1,45 @@
+/* v201 · entrada full-bleed StoK: arte de galpão em tela cheia, botões embaixo,
+   sem caixa branca, tema escuro, toque 44px+ (ver app/js/v201-entrada.js) */
+#auth-screen.v201{padding:0;min-height:100dvh;display:flex;flex-direction:column;background:#050505}
+#auth-screen.v201 .auth-card{width:100%;max-width:none;flex:1 1 auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#050505;box-shadow:none;display:flex;flex-direction:column;animation:none}
+#auth-screen.v201 .auth-card::before{display:none}
+#auth-screen.v201 .v201-hero{position:relative;flex:1 1 auto;min-height:38dvh;overflow:hidden;background:linear-gradient(180deg,rgba(5,5,5,.25),rgba(5,5,5,.55) 55%,#050505),url("../img/inicio-galpao.jpg") center/cover no-repeat,#111}
+#auth-screen.v201 .v201-shelves{position:absolute;inset:auto 0 0;height:46%;background:repeating-linear-gradient(90deg,transparent 0 54px,rgba(245,0,1,.16) 54px 58px),repeating-linear-gradient(0deg,transparent 0 34px,rgba(255,255,255,.07) 34px 36px);mask-image:linear-gradient(180deg,transparent,#000 40%)}
+#auth-screen.v201 .v201-hero .brand{position:absolute;left:20px;bottom:18px;margin:0;display:flex;align-items:center;gap:12px}
+#auth-screen.v201 .v201-hero .brand .logo{width:52px;height:52px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#auth-screen.v201 .v201-hero .brand strong{display:block;font-size:26px;font-weight:800;letter-spacing:.02em;color:#fff}
+#auth-screen.v201 .v201-hero .brand small{display:block;font-size:11px;letter-spacing:.22em;color:#cfcfcf}
+#auth-screen.v201 .v201-bottom{width:100%;max-width:520px;margin:0 auto;padding:6px 20px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+#auth-screen.v201 .v201-bottom h1{margin:0;font-size:24px;line-height:1.2;color:#fff}
+#auth-screen.v201 .auth-ask{margin:0;color:#9a9a9a;font-size:13.5px}
+#auth-screen.v201 .v201-gate{display:grid;gap:10px}
+#auth-screen.v201.v201-open .v201-gate{display:none}
+#auth-screen.v201:not(.v201-open) #auth-form,#auth-screen.v201:not(.v201-open) #auth-links{display:none}
+#auth-screen.v201 .v201-email{position:relative;width:100%;min-height:56px;border:0;border-radius:14px;background:#fff;color:#111;font-size:16px;font-weight:700;cursor:pointer}
+#auth-screen.v201 .v201-badge{position:absolute;top:-9px;right:14px;padding:2px 9px;border-radius:999px;background:#f50001;color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
+#auth-screen.v201 .v201-gate .bio-login{width:100%;min-height:52px;border-radius:14px}
+#auth-screen.v201 #auth-form input{min-height:52px;font-size:16px}
+#auth-screen.v201 #auth-form button[type="submit"]{width:100%;min-height:54px;border-radius:14px;font-size:16px;font-weight:700}
+#auth-screen.v201 .auth-link{min-height:44px}
+#auth-screen.v201 .legal-links{margin:2px 0 0;text-align:center;font-size:12.5px;color:#8a8a8a}
+#auth-screen.v201 .legal-links a{color:#b5b5b5;padding:10px 4px;display:inline-block}
+#auth-screen.v201 .copyright{margin:0;text-align:center}
+#auth-screen.v201 button:focus-visible,#auth-screen.v201 a:focus-visible,#auth-screen.v201 input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (min-width:760px){#auth-screen.v201 .v201-hero{min-height:46dvh}#auth-screen.v201 .v201-hero .brand{left:40px;bottom:26px}}
+@media (prefers-reduced-motion:no-preference){#auth-screen.v201 .v201-bottom{animation:v201-up .45s cubic-bezier(.22,1,.36,1) both}}
+@keyframes v201-up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+
+/* camadas antigas (vidro/v185, @layer p164) não podem desfazer o full-bleed */
+@layer p164{
+#auth-screen#auth-screen.v201{padding:0!important}
+#auth-screen#auth-screen.v201 .auth-card{padding:0!important;max-width:none!important}
+#auth-screen.v201 .v201-bottom h1{font-size:26px!important}
+#auth-screen.v201 .v201-email{height:56px;background:#fff!important;color:#111!important;border-radius:14px!important;box-shadow:none!important}
+#auth-screen.v201 .e99-stage-auth{display:none!important}
+#auth-screen.v201 .e99-landing-auth{margin:0;text-align:center}
+#auth-screen.v201.v201-open .v201-hero{min-height:26dvh}
+html:not(#v201a):not(#v201b):not(#v201c) #auth-screen.v201 .auth-card{padding:0!important;max-width:none!important;border-radius:0!important}
+html:not(#v201a):not(#v201b):not(#v201c) #auth-screen.v201 .v201-email{background:#fff!important;background-image:none!important;color:#111!important;border-radius:14px!important}
+html:not(#v201a):not(#v201b):not(#v201c) #auth-screen.v201 .v201-bottom h1{font-size:26px!important}
+}
+#auth-screen.v201>.legal-links,#auth-screen.v201>.copyright{text-align:center;margin:0;padding:0 20px 6px}

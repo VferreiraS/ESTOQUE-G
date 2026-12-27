@@ -37,11 +37,11 @@ t(read('app/js/v86.js').includes("loja:'loja'"), 'ícone de loja no conjunto SVG
 t(read('app/js/v157.js').includes('loja:1'), 'aba é tela-raiz (sem botão voltar)');
 
 const sw = read('sw.js');
-t(sw.includes("estoque99-v200") && sw.includes('app/js/v196-plano.js'),
-  'sw v200 com a aba no pré-cache');
+t(sw.includes("estoque99-v201") && sw.includes('app/js/v196-plano.js'),
+  'sw v201 com a aba no pré-cache');
 const idx = read('index.html');
-t(idx.includes('estoque99-version" content="200"') && /v196-plano\.js\?v=200/.test(idx),
-  'index na v200 carregando a aba');
+t(idx.includes('estoque99-version" content="201"') && /v196-plano\.js\?v=201/.test(idx),
+  'index na v201 carregando a aba');
 
 console.log(`v200_test ${ok}/${ok + fail} ${fail ? 'FAIL' : 'PASS'}`);
 process.exit(fail ? 1 : 0);
